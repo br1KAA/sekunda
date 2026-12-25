@@ -1,3 +1,70 @@
+
+const PUBLIC_INVIDIOUS = [
+  "https://inv.nadeko.net",
+  "https://invidious.nerdvpn.de",
+  "https://yt.chocolatemoo53.com",
+  "https://invidious.tiekoetter.com"
+];
+
+function decodeHtml(value) {
+  return String(value || "")
+    .replace(/&amp;/g, "&").replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+}
+
+function youtubeIdFromUrl(value) {
+  try {
+    const u = new URL(value, "https://www.youtube.com");
+    if (u.hostname.endsWith("youtube.com")) return u.searchParams.get("v");
+    if (u.hostname === "youtu.be") return u.pathname.slice(1).split("/")[0];
+  } catch {}
+  return "";
+}
+
+async function searchDuckDuckGo(q) {
+  const url = new URL("https://html.duckduckgo.com/html/");
+  url.search = new URLSearchParams({ q: "site:youtube.com/watch " + q + " official music" }).toString();
+  const response = await fetch(url, {
+    headers: { "User-Agent": "Mozilla/5.0 (compatible; SEKUNDA/1.0)", "Accept": "text/html" },
+    signal: AbortSignal.timeout(6500)
+  });
+  if (!response.ok) throw new Error("DuckDuckGo returned HTTP " + response.status);
+  const html = await response.text();
+  const items = [];
+  const anchors = html.matchAll(/<a[^>]+class="result__a"[^>]+href="([^"]+)"[^>]*>([\\s\\S]*?)<\\/a>/gi);
+  for (const match of anchors) {
+    let href = decodeHtml(match[1]);
+    try {
+      const u = new URL(href, "https://html.duckduckgo.com");
+      const redirected = u.searchParams.get("uddg");
+      if (redirected) href = decodeURIComponent(redirected);
+    } catch {}
+    const videoId = youtubeIdFromUrl(href);
+    const title = decodeHtml(match[2].replace(/<[^>]+>/g, "").replace(/<\\/?b>/g, "")).replace(/\\s+/g, " ").trim();
+    if (videoId && title) items.push({ videoId, title, channelTitle: "" });
+  }
+  const normalized = normalizeItems(items);
+  if (!normalized.length) throw new Error("DuckDuckGo returned no YouTube results");
+  return normalized.slice(0, 20);
+}
+
+async function searchPublicInvidious(q) {
+  const attempts = PUBLIC_INVIDIOUS.map(async base => {
+    const url = new URL("/api/v1/search", base);
+    url.search = new URLSearchParams({ q: q + " music", type: "video", sort_by: "relevance" }).toString();
+    const response = await fetch(url, {
+      headers: { "Accept": "application/json", "User-Agent": "SEKUNDA/1.0" },
+      signal: AbortSignal.timeout(6500)
+    });
+    if (!response.ok) throw new Error(base + " returned HTTP " + response.status);
+    const data = await response.json();
+    const items = normalizeItems(data).slice(0, 20);
+    if (!items.length) throw new Error(base + " returned no usable videos");
+    return items;
+  });
+  return Promise.any(attempts);
+}
+
 export default async function handler(req, res) {
   const key = process.env.YOUTUBE_API_KEY;
   if (!key) return res.status(500).json({ error: "Nedostaje YOUTUBE_API_KEY u Vercel Production promenljivama." });
@@ -28,17 +95,11 @@ export default async function handler(req, res) {
     const searchResponse = await fetch(searchUrl);
     const searchData = await searchResponse.json();
     if (!searchResponse.ok) {
-      if (isQuotaError(searchData)) {
-        res.setHeader("Cache-Control", "no-store");
-        return res.status(429).json({
-          error: "Dostignut je dnevni limit YouTube API pretrage. Pokušaj ponovo nakon resetovanja kvote ili povećaj limit u Google Cloud projektu.",
-          reason: searchData?.error?.errors?.[0]?.reason || "quotaExceeded"
-        });
+      if (!isQuotaError(searchData)) {
+        console.warn("YouTube API error:", searchData?.error?.message);
+      } else {
+        console.warn("YouTube API quota exhausted; trying free search fallbacks.");
       }
-      return res.status(searchResponse.status).json({
-        error: searchData?.error?.message || "YouTube API pretraga nije uspela.",
-        reason: searchData?.error?.errors?.[0]?.reason || ""
-      });
     }
 
     const unwantedPattern = /\\b(live|concert|koncert|tour|audience|crowd|festival|unplugged|performance|multicam|halftime|super\\s*bowl|grammy|oscars?|stadium|arena|soundstorm|live\\s+session|live\\s+at|nastup|uzivo|uživo|svadba|karaoke|cover|tribute|reaction|interview|podcast|news|shorts?|instrumental|acapella|a\\s+cappella|vocal\\s+only|fan\\s*made|compilation|greek|grcka|grčka|hebrew|jevrejska|jewish)\\b/i;
@@ -66,17 +127,7 @@ export default async function handler(req, res) {
     const detailsResponse = await fetch(detailsUrl);
     const detailsData = await detailsResponse.json();
     if (!detailsResponse.ok) {
-      if (isQuotaError(detailsData)) {
-        res.setHeader("Cache-Control", "no-store");
-        return res.status(429).json({
-          error: "Dostignut je dnevni limit YouTube API-ja. Pokušaj ponovo nakon resetovanja kvote ili povećaj limit u Google Cloud projektu.",
-          reason: detailsData?.error?.errors?.[0]?.reason || "quotaExceeded"
-        });
-      }
-      return res.status(detailsResponse.status).json({
-        error: detailsData?.error?.message || "Nije moguće proveriti dostupnost YouTube snimaka.",
-        reason: detailsData?.error?.errors?.[0]?.reason || ""
-      });
+      console.warn("YouTube video details unavailable; trying free fallbacks:", detailsData?.error?.message);
     }
 
     const playableIds = new Set((detailsData.items || [])
@@ -87,10 +138,26 @@ export default async function handler(req, res) {
     res.setHeader("Cache-Control", "s-maxage=21600, stale-while-revalidate=86400");
     return res.status(200).json({ items, source: "youtube" });
   } catch (error) {
-    console.error("YouTube API request failed:", error);
-    return res.status(502).json({
-      error: "Greška pri povezivanju sa YouTube API-jem.",
-      details: String(error?.message || error)
-    });
+    console.warn("YouTube Data API unavailable; trying free fallbacks:", error?.message || error);
   }
+
+  // Public search frontends do not consume the Google Data API quota.
+  const fallbackSources = [
+    ["DuckDuckGo", () => searchDuckDuckGo(q)],
+    ["Invidious", () => searchPublicInvidious(q)],
+    ["YouTube page", () => searchYouTubePage(q)]
+  ];
+  for (const [source, run] of fallbackSources) {
+    try {
+      const items = await run();
+      res.setHeader("Cache-Control", "s-maxage=21600, stale-while-revalidate=86400");
+      return res.status(200).json({ items, source: source.toLowerCase() });
+    } catch (error) {
+      console.warn(source + " fallback failed:", error?.message || error);
+    }
+  }
+
+  return res.status(503).json({
+    error: "Besplatni izvori pretrage su trenutno nedostupni. Pokušaj ponovo kasnije; Google dnevna kvota se resetuje automatski."
+  });
 }
