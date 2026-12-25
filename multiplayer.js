@@ -219,7 +219,7 @@
     const {data,error}=await db.from("sekunda_chat").select("user_id").eq("room_id",room.id).eq("body",marker);
     if(error){console.warn("Skip sync failed:",error);return;}
     const skipped=new Set((data||[]).map(x=>x.user_id));
-    if(skipped.size<players.length||!players.length)return;
+    if(skipped.size<players.length||!players.length||mpSkipAdvancingRound===roundId)return;
     mpSkipAdvancingRound=roundId;
     $("mpGameStatus").textContent="Svi su preskočili. Sledeća pesma…";
     clearTimeout(roundTimer);clearInterval(roundClock);
