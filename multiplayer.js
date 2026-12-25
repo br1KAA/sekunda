@@ -166,21 +166,30 @@
     const q=$("mpGuess").value.trim().toLocaleLowerCase("sr"),seq=++mpSuggestionSeq;
     clearTimeout(mpSuggestionTimer);
     if(!q||mpSkipped||!currentRound){hideMpSuggestions();return;}
-    const matches=(pool||[]).filter(t=>{
+    const local=(pool||[]).filter(t=>{
       const artist=typeof t.artist==="string"?t.artist:(t.artist?.name||"");
       return (artist+" "+t.title).toLocaleLowerCase("sr").includes(q);
-    }).slice(0,10);
-    const box=$("mpSuggestions");
-    if(!matches.length){hideMpSuggestions();return;}
-    box.innerHTML=matches.map(t=>{
-      const artist=typeof t.artist==="string"?t.artist:(t.artist?.name||"");
-      return '<button type="button" class="suggestion" data-id="'+safe(t.videoId)+'"><span class="artist">'+safe(artist)+'</span><span class="sep">—</span><span class="track">'+safe(t.title)+'</span></button>';
-    }).join("");
-    box.classList.remove("hidden");
-    box.querySelectorAll("button").forEach(b=>b.onclick=()=>{
-      const t=matches.find(x=>x.videoId===b.dataset.id);
-      if(t){const artist=typeof t.artist==="string"?t.artist:(t.artist?.name||"");$("mpGuess").value=artist+" — "+t.title;hideMpSuggestions();$("mpGuess").focus();}
     });
+    const box=$("mpSuggestions");
+    const paint=items=>{
+      if(seq!==mpSuggestionSeq||$("mpGuess").value.trim().toLocaleLowerCase("sr")!==q)return;
+      const unique=[...new Map(items.map(t=>[t.videoId,t])).values()].slice(0,10);
+      if(!unique.length){hideMpSuggestions();return;}
+      box.innerHTML=unique.map(t=>{
+        const artist=typeof t.artist==="string"?t.artist:(t.artist?.name||"");
+        return '<button type="button" class="suggestion" data-id="'+safe(t.videoId)+'"><span class="artist">'+safe(artist)+'</span><span class="sep">—</span><span class="track">'+safe(t.title)+'</span></button>';
+      }).join("");
+      box.classList.remove("hidden");
+      box.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+        const t=unique.find(x=>x.videoId===b.dataset.id);
+        if(t){const artist=typeof t.artist==="string"?t.artist:(t.artist?.name||"");$("mpGuess").value=artist+" — "+t.title;hideMpSuggestions();$("mpGuess").focus();}
+      });
+    };
+    paint(local);
+    if(q.length>=3)mpSuggestionTimer=setTimeout(async()=>{
+      try{const found=await search($("mpGuess").value.trim());if(seq!==mpSuggestionSeq)return;paint([...local,...found]);}
+      catch(e){console.warn("Multiplayer autocomplete failed",e);}
+    },450);
   }
   function skipRound(){
     if(!currentRound||mpSkipped||$("mpGuess").disabled)return;
