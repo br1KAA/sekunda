@@ -29,7 +29,7 @@ export default async function handler(req, res) {
     }
 
     // Reject concert/live recordings even when YouTube ignores query exclusions.
-    const livePattern = /\b(live|concert|tour|audience|crowd|festival|unplugged|live\s+session|live\s+performance|live\s+at)\b/i;
+    const livePattern = /\b(live|concert|tour|audience|crowd|festival|unplugged|performance|multicam|halftime|super\s*bowl|grammy|oscars?|stadium|arena|soundstorm|live\s+session|live\s+at)\b/i;
     const items = (data.items || [])
       .map(item => ({
         videoId: item.id?.videoId,
