@@ -682,15 +682,30 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .hl-region:focus-visible{outline:2px solid #a99bff;outline-offset:2px}
 @media(max-width:620px){.hl-region-switch{margin-top:18px;width:100%;display:grid;grid-template-columns:1fr 1fr}.hl-region{padding:11px}}
 </style><style id="higher-lower-slide-animation">
-.hl-track{transition:transform .52s cubic-bezier(.2,.78,.2,1),opacity .42s ease,border-color .2s,box-shadow .2s}
-.hl-duel{position:relative}
-.hl-duel.hl-advance #hlLeft{transform:translateX(-22px) scale(.96);opacity:0}
-.hl-duel.hl-advance #hlRight{transform:translateX(calc(-100% - 13px)) scale(1.015);z-index:3;border-color:#d8ff55;box-shadow:0 0 34px #d8ff5530}
+/* Playful 3D card motion: perspective, spring-like glide, flip reveal and a fresh deal. */
+.hl-duel{position:relative;perspective:1200px;transform-style:preserve-3d}
+.hl-track{transform-style:preserve-3d;backface-visibility:hidden;will-change:transform,opacity,filter;transition:transform .68s cubic-bezier(.16,1,.3,1),opacity .46s ease,filter .46s ease,border-color .25s,box-shadow .3s}
+.hl-track:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;background:linear-gradient(115deg,transparent 22%,#ffffff22 46%,transparent 68%);transform:translateX(-120%);z-index:4}
+.hl-duel.hl-advance #hlLeft{transform:translateX(-34px) rotateY(16deg) rotateZ(-2deg) scale(.9);opacity:0;filter:blur(5px)}
+.hl-duel.hl-advance #hlRight{transform:translateX(calc(-100% - 64px)) rotateY(-5deg) rotateZ(-1deg) scale(1.035);z-index:3;border-color:#c2f477;box-shadow:0 22px 55px #0009,0 0 42px #c2f47745}
+.hl-duel.hl-advance #hlRight:after{opacity:1;animation:hlCardShine .62s ease-out both}
+.hl-duel.hl-advance .hl-vs{transform:scale(1.3) rotate(12deg);opacity:0;transition:all .35s ease}
+.hl-track.correct{animation:hlCorrectPulse .5s ease}
+.hl-track.wrong{animation:hlWrongShake .42s ease}
+.hl-track.hl-enter{animation:hlDealIn .62s cubic-bezier(.16,1,.3,1) both}
+.hl-track.hl-enter#hlRight{animation-delay:.08s}
+.hl-question-count.hl-reveal strong{animation:hlNumberFlip .52s cubic-bezier(.2,.8,.2,1) both}
+@keyframes hlCardShine{0%{transform:translateX(-120%);opacity:0}25%{opacity:1}100%{transform:translateX(120%);opacity:0}}
+@keyframes hlDealIn{0%{opacity:0;transform:translateY(28px) rotateX(12deg) scale(.94);filter:blur(5px)}70%{opacity:1;transform:translateY(-4px) rotateX(-2deg) scale(1.012);filter:blur(0)}100%{opacity:1;transform:none;filter:none}}
+@keyframes hlNumberFlip{0%{transform:rotateX(85deg) translateY(8px);opacity:0}100%{transform:rotateX(0);opacity:1}}
+@keyframes hlCorrectPulse{0%,100%{box-shadow:0 0 0 0 #82d6a000}45%{box-shadow:0 0 0 5px #82d6a044}}
+@keyframes hlWrongShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}65%{transform:translateX(4px)}}
 @media(max-width:620px){
- .hl-duel.hl-advance #hlLeft{transform:translateY(-12px) scale(.97)}
- .hl-duel.hl-advance #hlRight{transform:translateY(calc(-100% - 9px)) scale(1.015)}
+ .hl-duel{perspective:900px}
+ .hl-duel.hl-advance #hlLeft{transform:translateY(-18px) rotateX(10deg) scale(.94)}
+ .hl-duel.hl-advance #hlRight{transform:translateY(calc(-100% - 9px)) rotateX(-4deg) scale(1.025)}
 }
-@media(prefers-reduced-motion:reduce){.hl-track{transition:none!important}.hl-duel.hl-advance #hlLeft,.hl-duel.hl-advance #hlRight{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.hl-track,.hl-duel .hl-vs{transition:none!important;animation:none!important}.hl-duel.hl-advance #hlLeft,.hl-duel.hl-advance #hlRight{transform:none;opacity:1;filter:none}}
 </style></head><body><aside id="siteVolumeDock" aria-label="Jačina zvuka"><span class="volume-icon" id="siteVolumeIcon">🔊</span><label for="siteVolume">ZVUK</label><input id="siteVolume" type="range" min="0" max="100" value="35" step="1" aria-label="Jačina zvuka sajta"><output id="siteVolumeValue" for="siteVolume">35%</output></aside><div class="app"><div class="brand"><span class="brand-mark">♫</span> KO TO PEVA<span class="brand-q">?</span><span class="brand-tag">MUZIČKI KVIZ</span></div>
 <section id="home" class="screen active"><div class="hero"><div class="muted">MUZIČKI KVIZ ZA EKIPU I SOLO IGRU</div><h1>Ko to <em>peva?</em></h1><div class="ktp-live-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p class="muted">Čuješ pesmu. Prepoznaješ hit. Koliko brzo znaš odgovor?</p></div><div class="cards"><button class="card" onclick="show('setup')">🎧<h2>Brzi kviz</h2><p>Nasumične domaće i strane pesme. Prepoznaj ih za par sekundi.</p></button><button class="card" onclick="show('playlistSetup')">♫<h2>Moja plejlista</h2><p>Igraj uz pesme koje sam izabereš sa Spotify-ja.</p></button><button class="card" onclick="show('artistSetup')">🎤<h2>Jedan izvođač</h2><p>Izaberi omiljenog izvođača i pogodi njegove pesme.</p></button><button class="card" onclick="startHigherLower()">↕<h2>Higher / Lower</h2><p>Dve pesme, dva broja pregleda. Pogodi koja ima više.</p></button><button class="card" onclick="show('multiSetup');setTimeout(()=>{const m=document.getElementById('mpMode');if(m){m.value='multilista';m.dispatchEvent(new Event('change'));}},0)">♫<h2>Zajednička plejlista</h2><p>Takmičite se uz istu Spotify plejlistu.</p></button></div></section>
 
@@ -1252,6 +1267,9 @@ function hlNextPair(){
   hlUsed.add(hlRight.videoId);
  }
  hlRenderSide("left",hlLeft);hlRenderSide("right",hlRight);
+ const leftCard=document.getElementById("hlLeft"),rightCard=document.getElementById("hlRight"),rightCount=document.getElementById("hlRightViews");
+ leftCard.classList.remove("hl-enter");rightCard.classList.remove("hl-enter");rightCount.classList.remove("hl-reveal");
+ void leftCard.offsetWidth;leftCard.classList.add("hl-enter");rightCard.classList.add("hl-enter");
  document.getElementById("hlScore").textContent=hlScore;
  document.getElementById("hlRound").textContent="POREĐENJE "+hlRound;
  document.getElementById("hlFeedback").textContent="Da li pesma desno ima više ili manje pregleda od leve?";
@@ -1292,6 +1310,7 @@ function hlChoose(choice){
  const correct=(choice==="higher"&&isHigher)||(choice==="lower"&&!isHigher);
  const rightCard=document.getElementById("hlRight");
  document.getElementById("hlRightViews").innerHTML="<strong>"+hlFmt(hlRight.views)+"</strong><span>PREGLEDA</span>";
+ document.getElementById("hlRightViews").classList.add("hl-reveal");
  document.getElementById("hlPickHigher").disabled=document.getElementById("hlPickLower").disabled=true;
  rightCard.classList.add(correct?"correct":"wrong");
  if(correct){
