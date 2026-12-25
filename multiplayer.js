@@ -221,18 +221,22 @@
   async function nextRound() { if(!host)return; try { if(roundNo>=10){const {error}=await db.from("sekunda_rooms").update({status:"finished",game_state:{phase:"finished",round:10}}).eq("id",room.id);if(error)throw error;} else await launchRound(roundNo+1); } catch(e) { $("mpGameStatus").textContent="Greška pri pokretanju sledeće runde: "+(e.message||e); } }
   async function leave() {
     if(!room)return;
-    if(host) {
-      const next=players.find(p=>p.user_id!==user.id);
-      if(next) {
-        const {error}=await db.from("sekunda_rooms").update({host_id:next.user_id}).eq("id",room.id);
-        if(error){$("mpNotice").textContent="Prenos hosta nije uspeo: "+error.message;return;}
-      } else {
-        await db.from("sekunda_rooms").delete().eq("id",room.id);
-      }
+    $("mpLeave").disabled=true;
+    $("mpLeave").textContent="Napustanje…";
+    try {
+      const {data,error}=await db.rpc("sekunda_leave_room",{p_room:room.id});
+      if(error)throw error;
+      if(!data?.left)throw new Error("Soba nije napuštena.");
+      if(channel){await db.removeChannel(channel);channel=null;}
+      clearTimeout(roundTimer);clearInterval(roundClock);
+      currentRound=null;room=null;players=[];host=false;
+      show("home");
+    } catch(e) {
+      $("mpNotice").textContent="Ne mogu da napustim sobu: "+(e.message||e);
+    } finally {
+      $("mpLeave").disabled=false;
+      $("mpLeave").textContent="← Napusti sobu";
     }
-    await db.from("sekunda_players").delete().eq("room_id",room.id).eq("user_id",user.id);
-    if(channel) await db.removeChannel(channel);
-    room=null; show("home");
   }
   async function again() {
     if(!host)return;
