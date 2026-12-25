@@ -158,7 +158,7 @@
   async function revealRound() {
     if(!currentRound)return;
     const {data,error}=await db.rpc("sekunda_reveal_round",{p_round:currentRound.id});
-    if(error)return;
+    if(error){ roundTimer=setTimeout(revealRound,500); return; }
     $("mpReveal").textContent="Rešenje: "+data.artist+" — "+data.title;
     $("mpReveal").classList.remove("hidden");$("mpGuess").disabled=true;$("mpSubmitGuess").disabled=true;
     try{if(playerReady&&player)player.pauseVideo()}catch(e){}
