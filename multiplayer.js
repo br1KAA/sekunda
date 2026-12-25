@@ -136,7 +136,18 @@
     $("mpGuess").value="";$("mpGuess").disabled=false;$("mpSubmitGuess").disabled=false;
     show("mpGame");
     const startAt=new Date(data.started_at).getTime(),deadline=new Date(data.deadline).getTime();
-    try { if(playerReady&&player){player.cueVideoById({videoId:data.video_id,startSeconds:Number(data.start_seconds)||0});} } catch(e){}
+    let cueAttempts=0;
+    const cuePlayer=()=>{
+      if(playerReady&&player){
+        try{
+          player.cueVideoById({videoId:data.video_id,startSeconds:Number(data.start_seconds)||0});
+          const wait=Math.max(0,startAt-Date.now());
+          roundTimer=setTimeout(()=>{try{if(playerReady&&player)player.playVideo()}catch(e){}},wait+900);
+        }catch(e){$("mpGameStatus").textContent="Ne mogu da učitam YouTube snimak."}
+      } else if(cueAttempts++<50) setTimeout(cuePlayer,300);
+      else $("mpGameStatus").textContent="YouTube plejer se nije učitao. Osveži stranicu.";
+    };
+    cuePlayer();
     const tick=()=>{
       const now=Date.now(),left=Math.max(0,deadline-now),toStart=Math.max(0,startAt-now);
       $("mpCountdown").textContent=toStart>0?String(Math.ceil(toStart/1000)):Math.ceil(left/1000);
@@ -145,8 +156,6 @@
       if(left<=0){clearInterval(roundClock);revealRound();}
     };
     tick();roundClock=setInterval(tick,100);
-    if(startAt>Date.now())roundTimer=setTimeout(()=>{try{if(playerReady&&player)player.playVideo()}catch(e){}},Math.max(0,startAt-Date.now()));
-    else try{if(playerReady&&player)player.playVideo()}catch(e){}
     await refresh();
   }
   async function submitGuess() {
