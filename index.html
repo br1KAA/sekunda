@@ -114,7 +114,13 @@ async function search(q,artist,title){
   const r=await fetch("/api/youtube-search?q="+encodeURIComponent(q));
   if(!r.ok){let msg="YouTube pretraga nije dostupna";try{msg=(await r.json()).error||msg}catch(e){}throw Error(msg)}
   const j=await r.json();
-  const requested=norm(artist||"");\n  const items=(j.items||[]).filter(x=>x.videoId && (!requested || norm(x.channelTitle||"")===requested) && !/\\b(vocal|vocals|acapella|a cappella|karaoke|cover|grcka|grčki|greek|version|verzija|instrumental|tribute)\\b/i.test(x.title||""));
+  const requested=norm(artist||"");
+  const items=(j.items||[]).filter(x=>{
+    const channel=norm(x.channelTitle||"");
+    const ownChannel=!requested || channel===requested || channel.startsWith(requested+" ") || channel.startsWith(requested+" topic");
+    const unwanted=/\b(vocal|vocals|acapella|a cappella|karaoke|cover|grcka|grcki|greek|version|verzija|instrumental|tribute)\b/i.test(x.title||"");
+    return x.videoId && ownChannel && !unwanted;
+  });
   return items.map((x,index)=>mapVideo({...x,searchRank:index},artist,title));
 }
 function rankPlaylistResult(items,artist,title){
