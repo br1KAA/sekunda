@@ -101,13 +101,20 @@ async function loadClassic(){
   // YouTube Data API search.list troši 100 quota jedinica po upitu.
   // Biramo nasumičnih 8 izvođača po učitavanju da baza bude raznovrsna bez trošenja kvote.
   artists=[...artists].sort(()=>Math.random()-.5).slice(0,8);
+  let searchError="";
   for(let i=0;i<artists.length;i++){
-    try{pool.push(...await search(artists[i],artists[i]))}catch(e){console.warn(e)}
+    try{pool.push(...await search(artists[i],artists[i]))}
+    catch(e){searchError=e?.message||String(e);console.error("YouTube search failed:",e)}
     $("classicStatus").textContent="Pretraženo "+(i+1)+"/"+artists.length+" izvođača · "+pool.length+" snimaka";
   }
   pool=[...new Map(pool.map(x=>[x.videoId,x])).values()];
   $("loadClassic").disabled=false;
-  if(!pool.length){$("classicStatus").textContent="Nema rezultata. Proveri API ključ i pokušaj ponovo.";return}
+  if(!pool.length){
+    $("classicStatus").textContent=searchError
+      ? "YouTube greška: "+searchError
+      : "YouTube nije vratio nijedan rezultat. Promeni žanr ili pokušaj ponovo.";
+    return;
+  }
   mode="classic";$("mode").textContent="SEKUNDA";round();
 }
 async function loadPlaylist(){
