@@ -682,12 +682,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .hl-region:focus-visible{outline:2px solid #a99bff;outline-offset:2px}
 @media(max-width:620px){.hl-region-switch{margin-top:18px;width:100%;display:grid;grid-template-columns:1fr 1fr}.hl-region{padding:11px}}
 </style><style id="higher-lower-slide-animation">
-/* A varied, game-show-like sequence instead of repeating one identical slide. */
+/* 240+ parameterized transition profiles: each deal gets a different motion recipe. */
 .hl-duel{position:relative;perspective:1300px;transform-style:preserve-3d}
 .hl-track{transform-style:preserve-3d;backface-visibility:hidden;will-change:transform,opacity,filter;transition:transform .62s cubic-bezier(.2,.9,.25,1),opacity .5s ease,filter .5s ease,border-color .25s,box-shadow .3s}
 .hl-track:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;background:linear-gradient(115deg,transparent 18%,#ffffff35 48%,transparent 72%);transform:translateX(-130%);z-index:4}
-.hl-duel.hl-advance #hlLeft{animation:hlOldCardOut .58s cubic-bezier(.5,0,.8,.35) both}
-.hl-duel.hl-advance #hlRight{animation:hlNewCardMove .68s cubic-bezier(.16,1,.3,1) both;z-index:3;border-color:#c2f477;box-shadow:0 22px 55px #0009,0 0 42px #c2f47745}
+.hl-duel.hl-advance #hlLeft{animation:hlDynamicOut var(--hl-duration,.62s) var(--hl-ease,cubic-bezier(.16,1,.3,1)) both}
+.hl-duel.hl-advance #hlRight{animation:hlDynamicIn var(--hl-duration,.62s) var(--hl-ease,cubic-bezier(.16,1,.3,1)) both;z-index:3;border-color:#c2f477;box-shadow:0 22px 55px #0009,0 0 42px #c2f47745}
 .hl-duel.hl-advance #hlRight:after{opacity:1;animation:hlCardShine .65s ease-out both}
 .hl-duel.hl-advance .hl-vs{animation:hlVsPop .35s ease both}
 .hl-track.correct{animation:hlCorrectPulse .5s ease}
@@ -696,32 +696,17 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .hl-track.hl-enter#hlRight{animation-delay:.08s}
 .hl-question-count.hl-reveal strong{display:inline-block}
 .hl-count-up{display:inline-block;animation:hlCountUp .5s cubic-bezier(.2,.8,.25,1) both}
-.hl-duel.hl-motion-1.hl-advance #hlLeft{animation-name:hlExitLeft}
-.hl-duel.hl-motion-1.hl-advance #hlRight{animation-name:hlSlideInLeft}
-.hl-duel.hl-motion-2.hl-advance #hlLeft{animation-name:hlFlipOut}
-.hl-duel.hl-motion-2.hl-advance #hlRight{animation-name:hlFlipIn}
-.hl-duel.hl-motion-3.hl-advance #hlLeft{animation-name:hlDropOut}
-.hl-duel.hl-motion-3.hl-advance #hlRight{animation-name:hlRiseAcross}
-.hl-duel.hl-motion-4.hl-advance #hlLeft{animation-name:hlZoomOut}
-.hl-duel.hl-motion-4.hl-advance #hlRight{animation-name:hlZoomAcross}
-.hl-duel.hl-motion-5.hl-advance #hlLeft{animation-name:hlSpinOut}
-.hl-duel.hl-motion-5.hl-advance #hlRight{animation-name:hlSpinAcross}
-.hl-duel.hl-motion-6.hl-advance #hlLeft{animation-name:hlSwoopOut}
-.hl-duel.hl-motion-6.hl-advance #hlRight{animation-name:hlSwoopAcross}
-@keyframes hlOldCardOut{to{opacity:0;transform:translateX(-55px) rotateY(24deg) scale(.82);filter:blur(8px)}}
-@keyframes hlNewCardMove{0%{transform:translateX(18px) scale(.96)}65%{transform:translateX(calc(-100% - 58px)) scale(1.055)}82%{transform:translateX(calc(-100% - 58px)) scale(.985)}100%{transform:translateX(calc(-100% - 58px)) scale(1)}}
-@keyframes hlExitLeft{to{opacity:0;transform:translateX(-75px) rotate(-9deg) scale(.78);filter:blur(9px)}}
-@keyframes hlSlideInLeft{0%{transform:translateX(28px) scale(.9)}70%{transform:translateX(calc(-100% - 58px)) scale(1.06)}100%{transform:translateX(calc(-100% - 58px)) scale(1)}}
-@keyframes hlFlipOut{to{opacity:0;transform:translateX(-40px) rotateY(90deg) scale(.8);filter:blur(5px)}}
-@keyframes hlFlipIn{0%{transform:translateX(0) rotateY(-35deg) scale(.92)}70%{transform:translateX(calc(-100% - 58px)) rotateY(8deg) scale(1.04)}100%{transform:translateX(calc(-100% - 58px)) rotateY(0) scale(1)}}
-@keyframes hlDropOut{to{opacity:0;transform:translate(-22px,55px) rotateZ(12deg) scale(.78);filter:blur(7px)}}
-@keyframes hlRiseAcross{0%{transform:translate(15px,35px) rotateZ(7deg) scale(.86)}70%{transform:translate(calc(-100% - 58px),-7px) rotateZ(-2deg) scale(1.05)}100%{transform:translate(calc(-100% - 58px),0) rotateZ(0) scale(1)}}
-@keyframes hlZoomOut{to{opacity:0;transform:translateX(-20px) scale(.45);filter:blur(10px)}}
-@keyframes hlZoomAcross{0%{transform:translateX(0) scale(.72)}65%{transform:translateX(calc(-100% - 58px)) scale(1.09)}100%{transform:translateX(calc(-100% - 58px)) scale(1)}}
-@keyframes hlSpinOut{to{opacity:0;transform:translateX(-55px) rotateZ(-18deg) rotateY(35deg) scale(.7);filter:blur(7px)}}
-@keyframes hlSpinAcross{0%{transform:translateX(20px) rotateZ(12deg) scale(.82)}70%{transform:translateX(calc(-100% - 58px)) rotateZ(-5deg) scale(1.08)}100%{transform:translateX(calc(-100% - 58px)) rotateZ(0) scale(1)}}
-@keyframes hlSwoopOut{to{opacity:0;transform:translate(-80px,-28px) rotateZ(-12deg) scale(.8);filter:blur(7px)}}
-@keyframes hlSwoopAcross{0%{transform:translate(35px,-25px) rotateZ(8deg) scale(.86)}70%{transform:translate(calc(-100% - 58px),8px) rotateZ(-3deg) scale(1.06)}100%{transform:translate(calc(-100% - 58px),0) rotateZ(0) scale(1)}}
+@keyframes hlDynamicOut{
+ 0%{opacity:1;transform:translate3d(0,0,0) rotateZ(0) rotateY(0) scale(1);filter:blur(0)}
+ 38%{opacity:var(--hl-mid-opacity,.8);transform:translate3d(var(--hl-mid-x, -18px),var(--hl-mid-y, -10px),0) rotateZ(var(--hl-mid-r, -5deg)) rotateY(var(--hl-mid-ry, 12deg)) scale(var(--hl-mid-scale,.94));filter:blur(1px)}
+ 100%{opacity:0;transform:translate3d(var(--hl-out-x,-60px),var(--hl-out-y,20px),0) rotateZ(var(--hl-out-r,-15deg)) rotateY(var(--hl-out-ry,30deg)) scale(var(--hl-out-scale,.72));filter:blur(var(--hl-blur,8px))}
+}
+@keyframes hlDynamicIn{
+ 0%{transform:translate3d(var(--hl-in-start-x,24px),var(--hl-in-start-y,18px),0) rotateZ(var(--hl-in-r,8deg)) rotateY(var(--hl-in-ry,-24deg)) scale(var(--hl-in-scale,.86));filter:blur(var(--hl-blur,8px))}
+ 48%{transform:translate3d(calc(-100% - 58px + var(--hl-mid-x, -18px)),var(--hl-mid-y, -10px),0) rotateZ(var(--hl-mid-r,-5deg)) rotateY(var(--hl-mid-ry,12deg)) scale(var(--hl-peak-scale,1.07));filter:blur(0)}
+ 72%{transform:translate3d(calc(-100% - 58px + var(--hl-bounce-x, 5px)),var(--hl-bounce-y,-5px),0) rotateZ(var(--hl-bounce-r,2deg)) scale(var(--hl-bounce-scale,.985))}
+ 100%{transform:translate3d(calc(-100% - 58px),0,0) rotateZ(0) rotateY(0) scale(1);filter:blur(0)}
+}
 @keyframes hlCardShine{0%{transform:translateX(-130%);opacity:0}25%{opacity:1}100%{transform:translateX(130%);opacity:0}}
 @keyframes hlDealIn{0%{opacity:0;transform:translateY(35px) rotateX(16deg) scale(.86);filter:blur(7px)}65%{opacity:1;transform:translateY(-6px) rotateX(-3deg) scale(1.025);filter:blur(0)}100%{opacity:1;transform:none;filter:none}}
 @keyframes hlCountUp{0%{transform:translateY(10px) scale(.92);opacity:.35}65%{transform:translateY(-2px) scale(1.06);opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
@@ -730,10 +715,17 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 @keyframes hlWrongShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px) rotate(-1deg)}45%{transform:translateX(6px) rotate(1deg)}70%{transform:translateX(-3px)}}
 @media(max-width:620px){
  .hl-duel{perspective:900px}
- .hl-duel.hl-advance #hlLeft{animation-name:hlMobileOut}
- .hl-duel.hl-advance #hlRight{animation-name:hlMobileAcross}
- @keyframes hlMobileOut{to{opacity:0;transform:translateY(-28px) rotateX(14deg) scale(.88);filter:blur(6px)}}
- @keyframes hlMobileAcross{0%{transform:translateY(18px) scale(.92)}70%{transform:translateY(calc(-100% - 9px)) scale(1.04)}100%{transform:translateY(calc(-100% - 9px)) scale(1)}}
+ @keyframes hlDynamicOut{
+  0%{opacity:1;transform:translateY(0) rotateZ(0) scale(1)}
+  42%{opacity:.7;transform:translateY(var(--hl-mid-y,-12px)) rotateZ(var(--hl-mid-r,-4deg)) scale(.95)}
+  100%{opacity:0;transform:translateY(var(--hl-out-y,-35px)) rotateZ(var(--hl-out-r,-12deg)) scale(var(--hl-out-scale,.8));filter:blur(var(--hl-blur,7px))}
+ }
+ @keyframes hlDynamicIn{
+  0%{transform:translateY(var(--hl-in-start-y,22px)) rotateZ(var(--hl-in-r,6deg)) scale(var(--hl-in-scale,.9));filter:blur(var(--hl-blur,7px))}
+  65%{transform:translateY(calc(-100% - 9px + var(--hl-mid-y,-8px))) rotateZ(var(--hl-mid-r,-3deg)) scale(var(--hl-peak-scale,1.05));filter:blur(0)}
+  82%{transform:translateY(calc(-100% - 9px + var(--hl-bounce-y,3px))) rotateZ(var(--hl-bounce-r,1deg)) scale(var(--hl-bounce-scale,.99))}
+  100%{transform:translateY(calc(-100% - 9px)) rotateZ(0) scale(1)}
+ }
 }
 @media(prefers-reduced-motion:reduce){.hl-track,.hl-duel .hl-vs{transition:none!important;animation:none!important}.hl-duel.hl-advance #hlLeft,.hl-duel.hl-advance #hlRight{transform:none;opacity:1;filter:none}}
 </style></head><body><aside id="siteVolumeDock" aria-label="Jačina zvuka"><span class="volume-icon" id="siteVolumeIcon">🔊</span><label for="siteVolume">ZVUK</label><input id="siteVolume" type="range" min="0" max="100" value="35" step="1" aria-label="Jačina zvuka sajta"><output id="siteVolumeValue" for="siteVolume">35%</output></aside><div class="app"><div class="brand"><span class="brand-mark">♫</span> KO TO PEVA<span class="brand-q">?</span><span class="brand-tag">MUZIČKI KVIZ</span></div>
@@ -1272,6 +1264,41 @@ const hlRegionVideoIds={
 };
 let hlRegion="balkan",hlItems=[],hlLeft=null,hlRight=null,hlScore=0,hlRound=1,hlLocked=false,hlUsed=new Set();
 const hlFmt=n=>Number(n).toLocaleString("sr-RS");
+const hlRecentMotionIds=[];
+function hlApplyRandomMotion(duel){
+ const profiles=Array.from({length:240},(_,i)=>i);
+ const available=profiles.filter(id=>!hlRecentMotionIds.includes(id));
+ const id=available[Math.floor(Math.random()*available.length)];
+ hlRecentMotionIds.push(id);if(hlRecentMotionIds.length>35)hlRecentMotionIds.shift();
+ const pick=(seed,arr)=>arr[(seed+id*7)%arr.length];
+ const deg=n=>n+"deg",px=n=>n+"px";
+ const vals={
+  "--hl-duration":pick(id,[.48,.54,.58,.62,.68,.72,.78,.84,.9])+"s",
+  "--hl-ease":pick(id,["cubic-bezier(.16,1,.3,1)","cubic-bezier(.22,1,.36,1)","cubic-bezier(.34,1.56,.64,1)","cubic-bezier(.7,0,.2,1)","cubic-bezier(.19,1,.22,1)"]),
+  "--hl-mid-x":px(pick(id,[ -38,-28,-18,-8,8,18,28,38])),
+  "--hl-mid-y":px(pick(id,[ -24,-16,-8,0,8,16,24])),
+  "--hl-out-x":px(pick(id,[ -110,-85,-65,-45,-25,20])),
+  "--hl-out-y":px(pick(id,[ -55,-30,-12,15,38,62])),
+  "--hl-in-start-x":px(pick(id,[ -25,0,20,45,70])),
+  "--hl-in-start-y":px(pick(id,[ -45,-20,0,20,45])),
+  "--hl-mid-r":deg(pick(id,[ -18,-12,-7,-3,0,4,9,15])),
+  "--hl-mid-ry":deg(pick(id,[ -38,-24,-12,0,14,28,42])),
+  "--hl-out-r":deg(pick(id,[ -28,-18,-10,-4,8,16,25])),
+  "--hl-out-ry":deg(pick(id,[ -55,-32,-16,0,18,36,58])),
+  "--hl-in-r":deg(pick(id,[ -20,-12,-5,0,8,15,22])),
+  "--hl-in-ry":deg(pick(id,[ -55,-30,-15,0,18,35,55])),
+  "--hl-bounce-x":px(pick(id,[ -12,-7,-3,3,7,12])),
+  "--hl-bounce-y":px(pick(id,[ -12,-7,-3,3,7,12])),
+  "--hl-bounce-r":deg(pick(id,[ -8,-4,-1,1,4,8])),
+  "--hl-mid-scale":pick(id,[.86,.9,.94,.97,1,1.03]),
+  "--hl-out-scale":pick(id,[.62,.7,.78,.84,.9]),
+  "--hl-in-scale":pick(id,[.72,.8,.87,.93,.98]),
+  "--hl-peak-scale":pick(id,[1.02,1.04,1.06,1.08,1.11,1.14]),
+  "--hl-bounce-scale":pick(id,[.94,.97,.985,1.01,1.03]),
+  "--hl-blur":px(pick(id,[2,4,6,8,10,12]))
+ };
+ Object.entries(vals).forEach(([k,v])=>duel.style.setProperty(k,v));
+}
 function hlCountTo(el,target,duration=500){
  if(!el)return;
  const end=Math.max(0,Number(target)||0),start=0,begin=performance.now();
@@ -1363,9 +1390,8 @@ function hlChoose(choice){
   document.getElementById("hlFeedback").textContent="Tačno! "+(isHigher?"Ima više":"Ima manje")+" pregleda. Nastavi niz!";
   document.getElementById("hlNext").classList.add("hidden");
   const duel=document.querySelector(".hl-duel");
-  duel.classList.remove("hl-advance",...Array.from({length:6},(_,i)=>"hl-motion-"+(i+1)));
-  const motion=1+Math.floor(Math.random()*6);
-  duel.classList.add("hl-motion-"+motion);
+  duel.classList.remove("hl-advance");
+  hlApplyRandomMotion(duel);
   void duel.offsetWidth;
   duel.classList.add("hl-advance");
   window.setTimeout(()=>{
