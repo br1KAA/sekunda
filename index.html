@@ -28,6 +28,7 @@ const foreign={
 "Rep/trep":["Eminem","Drake","Kendrick Lamar","Kanye West","Travis Scott","50 Cent","Snoop Dogg","Dr. Dre","Jay-Z","Nas","J. Cole","21 Savage","Future","Lil Wayne","Nicki Minaj","Cardi B","Post Malone","Tyler The Creator","Central Cee","Doja Cat"]
 };
 let region="mix",genre="Hitovi",pool=[],used=new Set(),song=null,step=0,mode="classic",won=false,timer=null,progressTimer=null,player=null,playerReady=false;
+let difficulty=0,roundHistory=[]; // Hidden adaptive difficulty: 0 = most recognizable, 4 = deeper cuts.
 
 function onYouTubeIframeAPIReady(){
   player=new YT.Player("ytPlayer",{
@@ -73,14 +74,14 @@ function mapVideo(item, requestedArtist, requestedTitle){
     if(parts.length>1){artist=parts[0];title=parts.slice(1).join(" — ")}
     else artist=item.channelTitle||"Nepoznat izvođač";
   }
-  return {id:item.videoId,videoId:item.videoId,title:title||raw,artist:{name:artist},youtubeTitle:raw,channelTitle:item.channelTitle||""};
+  return {id:item.videoId,videoId:item.videoId,title:title||raw,artist:{name:artist},youtubeTitle:raw,channelTitle:item.channelTitle||"",searchRank:item.searchRank??12};
 }
 async function search(q,artist,title){
   const r=await fetch("/api/youtube-search?q="+encodeURIComponent(q));
   if(!r.ok){let msg="YouTube pretraga nije dostupna";try{msg=(await r.json()).error||msg}catch(e){}throw Error(msg)}
   const j=await r.json();
   const items=(j.items||[]).filter(x=>x.videoId);
-  return items.map(x=>mapVideo(x,artist,title));
+  return items.map((x,index)=>mapVideo({...x,searchRank:index},artist,title));
 }
 function rankPlaylistResult(items,artist,title){
   const na=norm(artist),nt=norm(title);
@@ -115,7 +116,7 @@ async function loadClassic(){
       : "YouTube nije vratio nijedan rezultat. Promeni žanr ili pokušaj ponovo.";
     return;
   }
-  mode="classic";$("mode").textContent="SEKUNDA";round();
+  mode="classic";difficulty=0;roundHistory=[];$("mode").textContent="SEKUNDA";round();
 }
 async function loadPlaylist(){
   pool=[];used.clear();
@@ -146,8 +147,21 @@ $("loadClassic").onclick=loadClassic;$("loadPlaylist").onclick=loadPlaylist;
 
 function round(){
   stop();won=false;step=0;
-  let a=pool.filter(x=>!used.has(x.videoId));
-  if(!a.length){used.clear();a=pool}
+  let available=pool.filter(x=>!used.has(x.videoId));
+  if(!available.length){used.clear();available=pool}
+  let a=available;
+  if(mode==="classic"){
+    // YouTube relevance order is used as a practical popularity proxy:
+    // top results are usually the most recognizable/official hits.
+    const tierOf=x=>Math.min(4,Math.floor((x.searchRank??12)/5));
+    let tiered=available.filter(x=>tierOf(x)===difficulty);
+    if(!tiered.length){
+      for(let distance=1;distance<=4&&!tiered.length;distance++){
+        tiered=available.filter(x=>Math.abs(tierOf(x)-difficulty)===distance);
+      }
+    }
+    if(tiered.length)a=tiered;
+  }
   song=a[Math.floor(Math.random()*a.length)];used.add(song.videoId);
   $("feedback").textContent="";$("guess").value="";hideSuggestions();
   $("correctBox").classList.add("hidden");$("finishBox").classList.add("hidden");$("statusTop").classList.add("hidden");
@@ -170,7 +184,19 @@ function playClip(n){
   }catch(e){$("feedback").textContent="Nije moguće pustiti ovaj YouTube snimak."}
 }
 $("play").onclick=()=>playClip(steps[step]);
-function advance(msg){if(won)return;stop();step++;$("feedback").textContent=msg;if(step>=5){finish();return}draw()}
+function recordRound(result){
+  if(mode!=="classic")return;
+  roundHistory.push(result);
+  if(roundHistory.length>4)roundHistory.shift();
+  const recent=roundHistory.slice(-3);
+  // Move up only after repeated early wins; a lucky late guess never raises difficulty.
+  if(recent.length===3 && recent.filter(x=>x==="early").length>=2 && recent.filter(x=>x==="miss").length===0){
+    difficulty=Math.min(4,difficulty+1);roundHistory=[];
+  }else if(recent.length>=2 && recent.slice(-2).every(x=>x==="miss")){
+    difficulty=Math.max(0,difficulty-1);roundHistory=[];
+  }
+}
+function advance(msg){if(won)return;stop();step++;$("feedback").textContent=msg;if(step>=5){recordRound("miss");finish();return}draw()}
 $("skip").onclick=()=>advance("Preskočio si pokušaj.");
 
 function hideSuggestions(){$("suggestions").classList.add("hidden");$("suggestions").innerHTML=""}
@@ -197,7 +223,7 @@ function check(){
   let g=norm($("guess").value),t=norm(song.title),a=norm(song.artist.name);
   if(!g)return;
   if(g===t||g===a||t.includes(g)||a.includes(g)||norm(song.artist.name+" "+song.title).includes(g)){
-    won=true;stop();$("feedback").textContent="Tačno!";
+    won=true;recordRound(step<=1?"early":"late");stop();$("feedback").textContent="Tačno!";
     $("answer").textContent=song.artist.name+" — "+song.title;
     $("correctBox").classList.remove("hidden");
     $("statusTop").innerHTML="Tačan odgovor: <strong>"+esc(song.artist.name)+" — "+esc(song.title)+"</strong>";
