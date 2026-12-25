@@ -40,10 +40,8 @@
     if (!nickname || roomCode.length !== 5) return status("Unesi nadimak i kod od 5 znakova.");
     try {
       await auth();
-      const { data:r, error } = await db.from("sekunda_rooms").select("*").eq("code",roomCode).eq("status","lobby").single();
-      if (error || !r) throw new Error("Soba nije pronađena ili je partija počela.");
-      const { count } = await db.from("sekunda_players").select("*",{count:"exact",head:true}).eq("room_id",r.id);
-      if ((count || 0) >= 8) throw new Error("Soba je puna (maksimalno 8 igrača).");
+      const { data:r, error } = await db.rpc("sekunda_find_room",{p_code:roomCode});
+      if (error || !r) throw new Error("Soba nije pronađena, puna je ili je partija počela.");
       const { error: pe } = await db.from("sekunda_players").insert({room_id:r.id,user_id:user.id,nickname,avatar:"🎧"});
       if (pe && pe.code !== "23505") throw pe;
       await enter(r);
