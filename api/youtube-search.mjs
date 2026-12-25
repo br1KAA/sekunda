@@ -31,7 +31,7 @@ export default async function handler(req, res) {
       .map(item => ({
         videoId: item.id?.videoId,
         title: item.snippet?.title || "",
-        channelTitle: item.snippet?.channelTitle || ""
+        channelTitle: item.snippet?.channelTitle || "",\n        channelId: item.snippet?.channelId || ""
       }))
       .filter(item => item.videoId && !livePattern.test(item.title));
 
