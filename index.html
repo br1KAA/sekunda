@@ -80,14 +80,69 @@ button:disabled{opacity:.45;transform:none;box-shadow:none}
 }
 @media(max-width:420px){.guess{flex-direction:column}.guess .primary{width:100%}.filters button{padding:9px 13px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Multiplayer — focused, responsive game lobby */
+.mp-screen{max-width:900px;margin:0 auto;padding-bottom:44px}
+.mp-heading{text-align:center;margin:54px auto 34px;max-width:650px}
+.mp-eyebrow{font-size:11px;letter-spacing:3px;font-weight:900;color:var(--accent)}
+.mp-heading h1{font-size:clamp(44px,8vw,72px);letter-spacing:-.075em;line-height:1;margin:13px 0}
+.mp-heading h1 span{color:var(--accent)}
+.mp-heading p{color:var(--muted);font-size:16px;max-width:500px;margin:0 auto}
+.mp-entry-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:780px;margin:0 auto}
+.mp-entry-card{min-width:0;padding:27px;background:linear-gradient(145deg,#17232d,#101720);border:1px solid #2a3947;border-radius:22px;box-shadow:0 18px 55px #0003}
+.mp-create-card{border-color:#607d4b}
+.mp-entry-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#b7f36b1a;color:var(--accent);font-size:23px;margin-bottom:20px}
+.mp-entry-icon-alt{background:#8eb9ff18;color:#9bc7ff}
+.mp-entry-kicker{font-size:10px;letter-spacing:2px;color:var(--muted);font-weight:850}
+.mp-entry-card h2{font-size:25px;letter-spacing:-.05em;margin:7px 0}
+.mp-entry-card p{color:var(--muted);font-size:13px;min-height:42px;margin:0 0 22px}
+.mp-entry-card label{display:block;font-size:12px;font-weight:750;color:#c7d2dc;margin:0 0 8px}
+.mp-field{display:block!important;width:100%!important;height:52px!important;min-height:52px!important;padding:0 15px!important;margin:0 0 14px!important;border-radius:12px!important;background:#0d151d!important;border:1px solid #344656!important;color:var(--text)!important;font:700 16px/1.2 inherit!important;letter-spacing:normal!important;outline:none}
+.mp-field:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px #b7f36b22}
+.mp-field::placeholder{color:#718191}
+.mp-code-input{text-transform:uppercase;letter-spacing:5px!important;font-size:20px!important}
+.mp-wide{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;min-height:50px}
+.mp-wide span{font-size:18px}
+.mp-footnote{text-align:center;color:var(--muted);font-size:12px;margin:24px auto 0}
+.mp-footnote span{color:var(--success)}
+.mp-status{max-width:780px;margin:12px auto;text-align:center}
+#mpLobby>.panel{padding:clamp(18px,4vw,30px)}
+#mpRoomCode{font-size:clamp(38px,8vw,60px);letter-spacing:.18em;color:var(--accent);margin:4px 0 20px}
+#mpHostSettings{margin:18px 0;background:#101923}
+#mpHostSettings .playlist,#mpLobby .playlist{min-height:48px;height:48px;padding:10px 13px;margin:6px 0 14px}
+#mpPlayers{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));margin:14px 0}
+.mp-player{background:linear-gradient(145deg,#1a2933,#121b24)!important;border:1px solid #304252!important;border-radius:16px!important;padding:16px!important}
+#mpChat{padding:10px;background:#0d151d;border:1px solid #293947;border-radius:12px}
+#mpMessage{min-height:48px;height:48px}
+#mpGame .hero{margin:36px 0 24px}
+#mpGame .hero h1{font-size:clamp(58px,10vw,88px);color:var(--accent);font-variant-numeric:tabular-nums}
+#mpGame>.panel{padding:clamp(18px,4vw,30px)}
+#mpGame .guess{max-width:100%}
+#mpRoundBoard{margin:20px 0;padding:14px;background:#0d151d;border:1px solid #293947;border-radius:12px;text-align:left}
+#mpPodium .hero{margin:50px 0 30px}
+@media(max-width:650px){.mp-heading{margin:36px auto 25px}.mp-entry-grid{grid-template-columns:1fr;gap:12px}.mp-entry-card{padding:22px}.mp-entry-card p{min-height:0;margin-bottom:18px}.mp-footnote{margin-top:18px}}
+@media(prefers-reduced-motion:reduce){.mp-screen{animation:none}}
 </style><style>.mp-player{background:#14202a;border:1px solid #304151;border-radius:15px;padding:14px}.mp-player strong{display:block;margin:6px 0}.mp-player .mp-state{font-size:12px;color:var(--accent)}.mp-chat-line{padding:7px 10px;margin:5px 0;background:#17232d;border-radius:8px;overflow-wrap:anywhere}</style></head><body><div class="app"><div class="brand">SEKUNDA<span>.</span></div>
 <section id="home" class="screen active"><div class="hero"><div class="muted">KOLIKO TI JE DOVOLJNO?</div><h1>SEKUNDA.</h1><p class="muted">Koliko ti je sekundi dovoljno da prepoznaš hit?</p></div><div class="cards"><button class="card" onclick="show('setup')">🎧<h2>Sekunda</h2><p>Nasumične domaće i strane pesme.</p></button><button class="card" onclick="show('playlistSetup')">♫<h2>Spotify Sekunda</h2><p>Nasumično iz tvoje plejliste.</p></button><button class="card" onclick="show('multiSetup')">⚡<h2>Multiplayer</h2><p>Takmiči se sa prijateljima.</p></button></div></section>
 
-<section id="multiSetup" class="screen">
-<button class="back" onclick="show('home')">← Nazad</button><h2>Multiplayer</h2>
-<div class="panel" style="max-width:650px;margin:auto"><label class="small">Nadimak</label><input id="mpNick" class="playlist" maxlength="20" placeholder="Tvoj nadimak">
-<div class="playrow"><button class="primary" id="mpCreate">Kreiraj sobu</button></div>
-<div class="playrow"><input id="mpCode" class="playlist" maxlength="5" placeholder="KOD SOBE"><button class="secondary" id="mpJoin">Pridruži se</button></div><div id="mpStatus" class="info"></div></div></section>
+<section id="multiSetup" class="screen mp-screen">
+  <button class="back" onclick="show('home')">← Nazad</button>
+  <div class="mp-heading"><div class="mp-eyebrow">IGRAJ SA EKIPOM</div><h1>Multiplayer<span>.</span></h1><p>Napravi sobu ili unesi kod prijatelja. Prvi koji pogodi — uzima najviše poena.</p></div>
+  <div class="mp-entry-grid">
+    <div class="mp-entry-card mp-create-card">
+      <div class="mp-entry-icon">✦</div><div class="mp-entry-kicker">TI SI DOMAĆIN</div><h2>Napravi sobu</h2><p>Podesi rundu, pozovi društvo i pokreni muzički duel.</p>
+      <label for="mpNick">Tvoj nadimak</label><input id="mpNick" class="mp-field" maxlength="20" autocomplete="nickname" placeholder="Npr. rastko">
+      <button class="primary mp-wide" id="mpCreate">Kreiraj sobu <span>→</span></button>
+    </div>
+    <div class="mp-entry-card">
+      <div class="mp-entry-icon mp-entry-icon-alt">↗</div><div class="mp-entry-kicker">VEĆ IMAŠ POZIV?</div><h2>Pridruži se</h2><p>Unesi kod od pet znakova koji ti je poslao domaćin.</p>
+      <label for="mpCode">Kod sobe</label><input id="mpCode" class="mp-field mp-code-input" maxlength="5" autocomplete="off" placeholder="ABCDE">
+      <button class="secondary mp-wide" id="mpJoin">Pridruži se sobi <span>→</span></button>
+    </div>
+  </div>
+  <div class="mp-footnote"><span>●</span> Do 8 igrača · 10 rundi · Besplatno igranje</div>
+  <div id="mpStatus" class="info mp-status" role="status" aria-live="polite"></div>
+</section>
 <section id="mpLobby" class="screen"><button class="back" id="mpLeave">← Napusti sobu</button><div class="panel"><div class="small">KOD SOBE</div><h1 id="mpRoomCode"></h1>
 <div id="mpHostSettings" class="panel hidden"><h3>HOST SETTINGS</h3><label class="small">Trajanje runde</label><select id="mpDuration" class="playlist"><option value="15">15 sekundi</option><option value="20">20 sekundi</option><option value="30" selected>30 sekundi</option><option value="45">45 sekundi</option><option value="60">60 sekundi</option></select>
 <label class="small">Region</label><select id="mpRegion" class="playlist"><option value="domestic">Domaća</option><option value="foreign">Strana</option><option value="both">Domaća + strana</option></select>
