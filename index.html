@@ -14,7 +14,7 @@
 const $=x=>document.getElementById(x),steps=[.2,.5,2,7,15];
 const domestic={
 "Hitovi":["Aleksandra Prijović","Tea Tairović","Željko Joksimović","Dino Merlin","Toše Proeski","Senidah","Jelena Karleuša","Lepa Brena","Dragana Mirković","Ceca","Saša Kovačević","Miligram","Nataša Bekvalac","Aco Pejović","Marija Šerifović","Željko Samardžić","Tanja Savić","Emina Jahović","Sergej Ćetković","Dženan Lončarević"],
-"Narodna":["Šaban Šaulić","Toma Zdravković","Sinan Sakić","Miroslav Ilić","Halid Bešlić","Haris Džinović","Lepa Lukić","Tozovac","Zorica Brunclik","Snežana Đurišić","Luis","Šerif Konjević","Saša Matić","Dejan Matić","Mitar Mirić","Marinko Rokvić","Jašar Ahmedovski","Ljuba Aličić","Mile Kitić","Era Ojdanić","Nedeljko Bajić Baja","Bora Drljača","Džej Ramadanovski","Dragan Kojić Keba","Nada Topčagić","Vera Matović","Mira Škorić","Novica Zdravković","Ipče Ahmedovski","Nino Rešić","Zorica Marković","Kemal Malovčić","Šeki Turković","Muharem Serbezovski","Milanče Radosavljević"],
+"Narodna":["Šaban Šaulić","Toma Zdravković","Sinan Sakić","Miroslav Ilić","Halid Bešlić","Haris Džinović","Lepa Lukić","Tozovac","Zorica Brunclik","Snežana Đurišić","Luis","Šerif Konjević","Mitar Mirić","Marinko Rokvić","Jašar Ahmedovski","Ljuba Aličić","Mile Kitić","Era Ojdanić","Nedeljko Bajić Baja","Bora Drljača","Džej Ramadanovski","Dragan Kojić Keba","Nada Topčagić","Vera Matović","Mira Škorić","Novica Zdravković","Ipče Ahmedovski","Nino Rešić","Zorica Marković","Kemal Malovčić","Šeki Turković","Muharem Serbezovski","Milanče Radosavljević"],
 "Starogradske":["Zvonko Bogdan","Predrag Gojković Cune","Đorđe Marjanović","Milanče Radosavljević","Vasilija Radojčić","Olivera Katarina","Predrag Živković Tozovac","Bora Spužić Kvaka","Nada Mamula","Ansambl Svilen konac","Legende","Tamburaški orkestar"],
 "Pop-folk":["Lepa Brena","Dragana Mirković","Ceca","Aca Lukas","Seka Aleksić","Saša Matić","Dejan Matić","Saša Kovačević","Dara Bubamara","Indira Radić","Mile Kitić","Jelena Karleuša","Aleksandra Prijović","Tea Tairović","Milica Pavlović","Tanja Savić","Stoja","Viki Miljković","Goca Božinovska","Maja Berović","Nedeljko Bajić Baja","Nikola Rokvić","Darko Lazić","Milan Stanković","Milena Ćeranić","Jana","Jami","Ana Bekuta","Mitar Mirić","Aco Pejović","Bane Mojićević","Emir Đulović","Dženan Lončarević","Dado Polumenta"],
 "Pop":["Željko Joksimović","Marija Šerifović","Sergej Ćetković","Emina Jahović","Jelena Tomašević","Sara Jo","Konstrakta","Vlado Georgiev","Nina Badrić","Petar Grašo","Toše Proeski","Nataša Bekvalac","Aleksandra Radović","Goca Tržan","Kaliopi","Toni Cetinski","Massimo","Dženan Lončarević","Bojan Marović","Milan Stanković","Maya Sar","Jelena Rozga","Severina","Neda Ukraden","Zdravko Čolić","Doris Dragović","Tijana Bogićević","Ivana Peters"],
@@ -30,10 +30,10 @@ const foreign={
 const starterSongs={
   domestic:{
     "Hitovi":[["Aleksandra Prijović","Dam dam dam"],["Tea Tairović","Bibi Habibi"],["Nucci","Automatti"],["Devito","Uh"],["Voyage","Pleši"],["Relja","Mišeluk"],["Breskvica","Sava i Dunav"],["Mahrina","Tu si zauvek"]],
-    "Narodna":[["Aleksandra Prijović","Dam dam dam"],["Tea Tairović","Hajde"],["Aco Pejović","Opušteno"],["Saša Matić","Nađi novu ljubav"],["Dejan Matić","Dozvola za ljubav"],["Darko Lazić","Majko"],["Mile Kitić","Plava ciganko"]],
+    "Narodna":[["Šaban Šaulić","Dođi da ostarimo zajedno"],["Miroslav Ilić","Pozdravi je pozdravi"],["Halid Bešlić","Miljacka"],["Aco Pejović","Opušteno"],["Darko Lazić","Majko"],["Mile Kitić","Plava ciganko"]],
     "Starogradske":[["Zvonko Bogdan","Fijaker stari"],["Zvonko Bogdan","Govori se da me varaš"],["Tamburaški orkestar","Osam tamburaša s Petrovaradina"]],
-    "Pop-folk":[["Aleksandra Prijović","Dam dam dam"],["Tea Tairović","Bibi Habibi"],["Nucci","Automatti"],["Voyage","Pleši"],["Devito","Uh"],["Relja","Mišeluk"],["Saša Matić","Nađi novu ljubav"],["Dejan Matić","Dozvola za ljubav"]],
-    "Pop":[["Milan Stanković","Brane mi te"],["Sara Jo"," wild"],["Konstrakta","In corpore sano"],["Zera","Baraba"],["Breskvica","Sava i Dunav"],["Mahrina","Tu si zauvek"]],
+    "Pop-folk":[["Aleksandra Prijović","Dam dam dam"],["Tea Tairović","Bibi Habibi"],["Nucci","Automatti"],["Voyage","Pleši"],["Devito","Uh"],["Relja","Mišeluk"],["Saša Matić","Krematorijum za ljubav"],["Dejan Matić","Dozvola za ljubav"]],
+    "Pop":[["Sara Jo","Divlja"],["Konstrakta","In corpore sano"],["Zera","Baraba"],["Breskvica","Sava i Dunav"],["Mahrina","Tu si zauvek"],["Milan Stanković","Trans"]],
     "Rok":[["Måneskin","Beggin'"],["Imagine Dragons","Believer"],["The Neighbourhood","Sweater Weather"],["Arctic Monkeys","Do I Wanna Know?"],["Coldplay","A Sky Full of Stars"]],
     "Rep/trep":[["Nucci","Automatti"],["Devito","Uh"],["Voyage","Pleši"],["Relja","Mišeluk"],["Jala Brat","Mafia"],["Buba Corelli","Balenciaga"],["Rasta","Kavali"],["Coby","Leto je"]]
   },
@@ -114,7 +114,7 @@ async function search(q,artist,title){
   const r=await fetch("/api/youtube-search?q="+encodeURIComponent(q));
   if(!r.ok){let msg="YouTube pretraga nije dostupna";try{msg=(await r.json()).error||msg}catch(e){}throw Error(msg)}
   const j=await r.json();
-  const items=(j.items||[]).filter(x=>x.videoId);
+  const requested=norm(artist||"");\n  const items=(j.items||[]).filter(x=>x.videoId && (!requested || norm(x.channelTitle||"")===requested) && !/\\b(vocal|vocals|acapella|a cappella|karaoke|cover|grcka|grčki|greek|version|verzija|instrumental|tribute)\\b/i.test(x.title||""));
   return items.map((x,index)=>mapVideo({...x,searchRank:index},artist,title));
 }
 function rankPlaylistResult(items,artist,title){
