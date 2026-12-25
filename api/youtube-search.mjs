@@ -15,7 +15,7 @@ export default async function handler(req, res) {
       type: "video",
       videoCategoryId: "10",
       maxResults: "25",
-      q: \`\${q} -live -concert -tour -audience -crowd -performance\`,
+      q: q + " -live -concert -tour -audience -crowd -performance",
       key
     }).toString();
 
