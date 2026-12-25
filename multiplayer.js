@@ -176,9 +176,11 @@
   }
   async function again() {
     if(!host)return;
-    await db.from("sekunda_players").update({score:0,ready:false}).eq("room_id",room.id);
-    await db.from("sekunda_rooms").update({status:"lobby",game_state:{}}).eq("id",room.id);
-    show("mpLobby");
+    const {error}=await db.rpc("sekunda_reset_game",{p_room:room.id});
+    if(error){$("mpNotice").textContent="Reset nije uspeo: "+error.message;return;}
+    currentRound=null;roundNo=0;clearTimeout(roundTimer);clearInterval(roundClock);
+    $("mpNotice").textContent="Nova partija je spremna. Igrači mogu ponovo da se označe kao spremni.";
+    show("mpLobby");await refresh();
   }
   async function podium() {
     await refresh();
