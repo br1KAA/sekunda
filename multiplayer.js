@@ -66,8 +66,8 @@
        .on("postgres_changes",{event:"INSERT",schema:"public",table:"sekunda_rounds",filter:"room_id=eq."+r.id},payload => { openRound(payload.new.id); })
       .on("postgres_changes",{event:"INSERT",schema:"public",table:"sekunda_chat",filter:"room_id=eq."+r.id},payload => {
         const body=String(payload.new.body||"");
-        if(body.startsWith("__sekunda_skip__:")){
-          checkAllSkipped(body.slice("__sekunda_skip__:".length));
+        if(body.startsWith("__sekunda_skip__:")||body.startsWith("__sekunda_done__:")){
+          checkRoundComplete(body.slice(body.indexOf(":")+1));
           return;
         }
         $("mpChat").insertAdjacentHTML("beforeend",'<div class="mp-chat-line"><b>'+safe(payload.new.nickname)+'</b> '+safe(body)+'</div>');
@@ -101,7 +101,7 @@
   }
   async function loadChat() {
     const {data}=await db.from("sekunda_chat").select("*").eq("room_id",room.id).order("created_at").limit(60);
-    $("mpChat").innerHTML=(data||[]).filter(m=>!String(m.body||"").startsWith("__sekunda_skip__:")).map(m=>'<div class="mp-chat-line"><b>'+safe(m.nickname)+'</b> '+safe(m.body)+'</div>').join("");
+    $("mpChat").innerHTML=(data||[]).filter(m=>!String(m.body||"").startsWith("__sekunda_skip__:")&&!String(m.body||"").startsWith("__sekunda_done__:")).map(m=>'<div class="mp-chat-line"><b>'+safe(m.nickname)+'</b> '+safe(m.body)+'</div>').join("");
   }
   async function send() {
     const body=$("mpMessage").value.trim(), p=me(); if(!body||!p)return;
@@ -227,7 +227,7 @@
       box.classList.remove("hidden");
       box.querySelectorAll("button").forEach(b=>b.onclick=()=>{
         const t=unique.find(x=>x.videoId===b.dataset.id);
-        if(t){const artist=typeof t.artist==="string"?t.artist:(t.artist?.name||"");$("mpGuess").value=artist+" — "+t.title;hideMpSuggestions();$("mpGuess").focus();}
+        if(t){$("mpGuess").value=String(t.title||"").trim();hideMpSuggestions();submitGuess();}
       });
     };
     paint(local);
@@ -244,15 +244,15 @@
   function toggleMpAudio(){
     try{if(!playerReady||!player)return;if(mpAudioPlaying){player.pauseVideo();setMpAudio(false);}else{player.playVideo();setMpAudio(true);}}catch(e){$("mpGameStatus").textContent="Ne mogu da promenim reprodukciju.";}
   }
-  async function checkAllSkipped(roundId){
+  async function checkRoundComplete(roundId){
     if(!host||!room||!currentRound||currentRound.id!==roundId||mpSkipAdvancingRound===roundId)return;
-    const marker="__sekunda_skip__:"+roundId;
-    const {data,error}=await db.from("sekunda_chat").select("user_id").eq("room_id",room.id).eq("body",marker);
-    if(error){console.warn("Skip sync failed:",error);return;}
-    const skipped=new Set((data||[]).map(x=>x.user_id));
-    if(skipped.size<players.length||!players.length||mpSkipAdvancingRound===roundId)return;
+    const markers=["__sekunda_skip__:"+roundId,"__sekunda_done__:"+roundId];
+    const {data,error}=await db.from("sekunda_chat").select("user_id,body").eq("room_id",room.id).in("body",markers);
+    if(error){console.warn("Round completion sync failed:",error);return;}
+    const completed=new Set((data||[]).map(x=>x.user_id));
+    if(!players.length||players.some(p=>!completed.has(p.user_id))||mpSkipAdvancingRound===roundId)return;
     mpSkipAdvancingRound=roundId;
-    $("mpGameStatus").textContent="Svi su preskočili. Sledeća pesma…";
+    $("mpGameStatus").textContent="Svi su završili. Sledeća pesma…";
     clearTimeout(roundTimer);clearInterval(roundClock);
     try{if(playerReady&&player)player.pauseVideo()}catch(e){}
     setMpAudio(false);
@@ -273,14 +273,21 @@
     const {data}=await db.from("sekunda_chat").select("user_id").eq("room_id",room.id).eq("body",marker);
     const count=new Set((data||[]).map(x=>x.user_id)).size;
     $("mpFeedback").textContent="Preskočio si. "+count+"/"+players.length+" igrača preskočilo.";
-    await checkAllSkipped(currentRound.id);
+    await checkRoundComplete(currentRound.id);
   }
   async function submitGuess() {
     const guess=$("mpGuess").value.trim();if(!guess||!currentRound||mpSkipped)return;hideMpSuggestions();
     $("mpSubmitGuess").disabled=true;
     const {data,error}=await db.rpc("sekunda_submit_guess",{p_round:currentRound.id,p_guess:guess});
     if(error){$("mpFeedback").textContent=error.message.includes("Already answered")?"Već si pogodio ovu rundu.":error.message;$("mpSubmitGuess").disabled=false;return;}
-    if(data.correct){$("mpFeedback").textContent="TAČNO! +"+data.points+" poena";$("mpGuess").disabled=true;$("mpSubmitGuess").disabled=true;}
+    if(data.correct){
+      $("mpFeedback").textContent="TAČNO! +"+data.points+" poena";
+      $("mpGuess").disabled=true;$("mpSubmitGuess").disabled=true;$("mpSkip").disabled=true;
+      const marker="__sekunda_done__:"+currentRound.id;
+      const p=me();
+      if(p){const {error:markerError}=await db.from("sekunda_chat").insert({room_id:room.id,user_id:user.id,nickname:p.nickname,body:marker});if(markerError)console.warn("Round completion marker failed:",markerError);}
+      await checkRoundComplete(currentRound.id);
+    }
     else {$("mpFeedback").textContent="Nije tačno — pokušaj ponovo.";$("mpSubmitGuess").disabled=false;$("mpGuess").select();}
     await refresh();
   }
