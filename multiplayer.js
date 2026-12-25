@@ -33,7 +33,7 @@
       });
       if (pe) throw pe;
       await enter(r);
-    } catch (e) { status(e.message || "Kreiranje sobe nije uspelo."); }
+    } catch (e) { status(String(e.message||"").toLowerCase().includes("anonymous") ? "U Supabase podešavanjima uključi Auth → Sign In / Providers → Anonymous Sign-ins." : (e.message || "Kreiranje sobe nije uspelo.")); }
   }
   async function join() {
     const nickname = $("mpNick").value.trim(), roomCode = $("mpCode").value.trim().toUpperCase();
@@ -45,7 +45,7 @@
       const { error: pe } = await db.from("sekunda_players").insert({room_id:r.id,user_id:user.id,nickname,avatar:"🎧"});
       if (pe && pe.code !== "23505") throw pe;
       await enter(r);
-    } catch (e) { status(e.message || "Pridruživanje nije uspelo."); }
+    } catch (e) { status(String(e.message||"").toLowerCase().includes("anonymous") ? "U Supabase podešavanjima uključi Auth → Sign In / Providers → Anonymous Sign-ins." : (e.message || "Pridruživanje nije uspelo.")); }
   }
   async function enter(r) {
     room = r; host = r.host_id === user.id;
