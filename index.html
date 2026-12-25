@@ -124,14 +124,20 @@ async function search(q,artist,title){
   return items.map((x,index)=>mapVideo({...x,searchRank:index},artist,title));
 }
 function rankPlaylistResult(items,artist,title){
-  const na=norm(artist),nt=norm(title);
-  return [...items].sort((a,b)=>{
-    const score=x=>{
-      const raw=norm(x.youtubeTitle+" "+x.channelTitle);
-      return (raw.includes(nt)?5:0)+(raw.includes(na)?3:0)+(norm(x.channelTitle).includes(na)?2:0);
-    };
-    return score(b)-score(a);
-  })[0];
+  const artistTokens=norm(artist).split(" ").filter(x=>x.length>1);
+  const titleTokens=norm(title).split(" ").filter(x=>x.length>1);
+  const score=x=>{
+    const videoTitle=norm(x.youtubeTitle||"");
+    const channel=norm(x.channelTitle||"");
+    const artistHits=artistTokens.filter(token=>videoTitle.includes(token)||channel.includes(token)).length;
+    const titleHits=titleTokens.filter(token=>videoTitle.includes(token)).length;
+    const artistCoverage=artistTokens.length?artistHits/artistTokens.length:1;
+    const titleCoverage=titleTokens.length?titleHits/titleTokens.length:1;
+    // Reject unrelated videos instead of assigning the requested song name to them.
+    if(artistCoverage<0.75||titleCoverage<0.8)return -1;
+    return titleCoverage*10+artistCoverage*6+(videoTitle.includes(norm(title))?8:0)+(channel.includes(norm(artist))?2:0);
+  };
+  return [...items].map(x=>({item:x,score:score(x)})).filter(x=>x.score>=0).sort((a,b)=>b.score-a.score)[0]?.item||null;
 }
 async function loadClassic(){
   pool=[];used.clear();$("loadClassic").disabled=true;
@@ -150,7 +156,7 @@ async function loadClassic(){
     try{
       const found=await search(artist+" "+title,artist,title);
       const best=rankPlaylistResult(found,artist,title);
-      if(best)pool.push({...best,artist:{name:artist},title,difficultyTier:0});
+      if(best)pool.push({...best,artist:{name:artist},title:best.title,difficultyTier:0});
     }catch(e){searchError=e?.message||String(e);console.error("Starter song search failed:",e)}
     done++;$("classicStatus").textContent="Učitavam poznate hitove "+done+"/"+total+" · "+pool.length+" pesama";
   }
