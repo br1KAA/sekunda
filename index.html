@@ -1,0 +1,237 @@
+<!doctype html><html lang="sr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sekunda</title><style>
+:root{--bg:#101110;--surface:#191c19;--surface2:#232722;--line:#343a32;--text:#f1f0e9;--muted:#a5aa9f;--accent:#d6a85f;--accentText:#19170f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}.app{max-width:850px;margin:auto;padding:24px 18px 60px}.brand{font-weight:850;letter-spacing:1.5px;font-size:14px;color:#e9e7dc}.brand span{color:var(--accent)}.screen{display:none}.screen.active{display:block}.hero{text-align:center;margin:62px 0 34px}.hero h1{font-size:clamp(46px,8vw,66px);letter-spacing:-4px;line-height:1;margin:10px 0 18px}.muted,.info{color:var(--muted)}.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card,.panel{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:22px;color:var(--text)}.card{text-align:left;min-height:160px;cursor:pointer;transition:border-color .15s,background .15s}.card:hover{border-color:#747c6d;background:#1e221e}.card h2{margin:8px 0}.card p{font-size:13px;color:var(--muted)}button{font:inherit}.back,.secondary,.filters button{background:var(--surface2);border:1px solid var(--line);color:var(--text);padding:10px 15px;border-radius:10px;cursor:pointer}.back{margin:18px 0}.filters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}.filters button{border-radius:22px;padding:8px 14px;color:#c4c8bd}.filters button.active{background:#d9d9ce;color:#20221d;border-color:#d9d9ce}.primary{background:var(--accent);color:var(--accentText);border:1px solid var(--accent);border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;min-height:42px}.primary:hover{background:#e2b873}.info{text-align:center;font-size:13px;margin:13px 0;line-height:1.5}.attempts{display:grid;gap:7px;margin-top:14px}.attempt{padding:10px;text-align:center;background:var(--surface2);border:1px solid transparent;border-radius:9px}.attempt.empty{background:transparent;border-color:var(--line);color:#858b80}.duration{text-align:center;color:var(--muted);margin:12px}.playrow{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0}.guess{display:flex;gap:8px;margin:18px auto;max-width:560px}.guess input,.playlist{width:100%;background:#141714;border:1px solid #41483e;color:var(--text);border-radius:10px;padding:12px 13px;font:inherit;min-width:0}.playlist{min-height:150px;resize:vertical}.result{text-align:center;margin:14px 0;min-height:24px;color:var(--muted)}.answer{font-size:20px;font-weight:750;text-align:center;margin:14px 0 18px}.progress{height:5px;background:#30362f;border-radius:8px;overflow:hidden;margin:14px 0}.progress div{height:100%;background:var(--accent);width:0;transition:width .15s}.timeline{width:min(560px,100%);display:block;margin:10px auto;accent-color:var(--accent)}.small{font-size:12px;color:var(--muted)}.hidden{display:none!important}button:disabled{opacity:.42;cursor:not-allowed}.game-status{border:1px solid var(--line);background:#171b17;border-radius:12px;padding:12px 15px;text-align:center;margin:12px 0 18px}
+.suggest-wrap{position:relative;flex:1;min-width:0}.suggestions{position:absolute;z-index:20;top:calc(100% + 6px);left:0;right:0;background:#1c211c;border:1px solid #485044;border-radius:10px;box-shadow:0 12px 30px #0008;overflow:hidden;max-height:260px;overflow-y:auto}.suggestion{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:11px 13px;background:transparent;border:0;border-bottom:1px solid #343a32;color:var(--text);cursor:pointer;white-space:nowrap}.suggestion:last-child{border-bottom:0}.suggestion:hover,.suggestion.active{background:#2a3128}.suggestion .artist{color:#c4c8bd;font-weight:650}.suggestion .sep{color:#858b80}.suggestion .track{color:#f1f0e9}.guess{align-items:flex-start}
+@media(max-width:600px){.cards{grid-template-columns:1fr}.hero{margin-top:38px}.guess{flex-direction:column}.guess .primary{width:100%}}
+.yt-player-wrap{position:fixed;left:-10000px;top:0;width:320px;height:180px;overflow:hidden;pointer-events:none}\n</style></head><body><div class="app"><div class="brand">SEKUNDA<span>.</span></div>
+<section id="home" class="screen active"><div class="hero"><div class="muted">KOLIKO TI JE DOVOLJNO?</div><h1>SEKUNDA.</h1><p class="muted">Prepoznaj pesmu za što kraće vreme.</p></div><div class="cards"><button class="card" onclick="show('setup')">🎧<h2>Sekunda</h2><p>Nasumične domaće i strane pesme.</p></button><button class="card" onclick="show('playlistSetup')">♫<h2>Spotify Sekunda</h2><p>Nasumično iz tvoje plejliste.</p></button></div></section>
+<section id="setup" class="screen"><button class="back" onclick="show('home')">← Nazad</button><h2>Izaberi muziku</h2><div class="filters" id="regions"><button class="active" data-r="mix">Mešana</button><button data-r="domestic">Domaća</button><button data-r="foreign">Strana</button></div><div class="filters" id="genres"></div><p class="info">Pesme se pronalaze na YouTube-u.</p><button class="primary" id="loadClassic">Učitaj pesme i igraj</button><div class="info" id="classicStatus"></div></section>
+<section id="playlistSetup" class="screen"><button class="back" onclick="show('home')">← Nazad</button><h2>Spotify Sekunda</h2><p class="muted">Nalepi pesme iz plejliste, jednu po redu: Izvođač — Pesma.</p><textarea id="playlist" class="playlist" placeholder="Dino Merlin — Kad si rekla da me voliš&#10;The Weeknd — Blinding Lights"></textarea><p class="small">Pesme sa spiska pronalazimo na YouTube-u. Za najbolji rezultat koristi format: Izvođač — Pesma.</p><button class="primary" id="loadPlaylist">Učitaj plejlistu</button><div class="info" id="playlistStatus"></div></section>
+<section id="game" class="screen"><button class="back" onclick="show('home')">← Izlaz</button><div class="info" id="mode"></div><div id="statusTop" class="game-status hidden"></div><h2 style="text-align:center">Koja je ovo pesma?</h2><div class="duration" id="attemptLabel"></div><div class="progress"><div id="bar"></div></div><div class="playrow"><button class="primary" id="play">▶ Pusti isečak</button><button class="secondary" id="skip">Preskoči</button></div><div class="attempts" id="attempts"></div><div class="guess"><div class="suggest-wrap"><input id="guess" autocomplete="off" placeholder="Unesi naziv pesme ili izvođača"><div id="suggestions" class="suggestions hidden"></div></div><button class="primary" id="submit">Pogodi</button></div><div class="result" id="feedback"></div>
+<div id="correctBox" class="hidden"><div class="answer" id="answer"></div><p class="info">Preslušaj dostupni preview do 30 sekundi i pomeraj traku.</p><div class="playrow"><button class="primary" id="replay">▶ Pusti pesmu</button><button class="secondary" id="pauseReplay">Pauziraj</button></div><input class="timeline" id="timeline" type="range" min="0" max="30" step=".1" value="0"><div class="info"><span id="now">0:00</span> / <span id="total">0:30</span></div><div class="playrow"><button class="secondary" id="next">Sledeća pesma →</button></div></div>
+<div id="finishBox" class="hidden"><div class="answer" id="finalAnswer"></div><div class="playrow"><button class="primary" id="replayFinish">▶ Pusti pesmu</button><button class="secondary" id="pauseFinish">Pauziraj</button></div><input class="timeline" id="timelineFinish" type="range" min="0" max="30" step=".1" value="0"><div class="info"><span id="nowFinish">0:00</span> / <span id="totalFinish">0:30</span></div><button class="secondary" id="nextFinish">Sledeća pesma →</button></div></section></div><div class="yt-player-wrap" aria-hidden="true"><div id="ytPlayer"></div></div>
+<script>
+const $=x=>document.getElementById(x),steps=[.2,.5,2,7,15];
+const domestic={
+"Hitovi":["Aleksandra Prijović","Tea Tairović","Željko Joksimović","Dino Merlin","Toše Proeski","Senidah","Jelena Karleuša","Lepa Brena","Dragana Mirković","Ceca","Saša Kovačević","Miligram","Nataša Bekvalac","Aco Pejović","Marija Šerifović","Željko Samardžić","Tanja Savić","Emina Jahović","Sergej Ćetković","Dženan Lončarević"],
+"Narodna":["Šaban Šaulić","Toma Zdravković","Sinan Sakić","Miroslav Ilić","Halid Bešlić","Haris Džinović","Lepa Lukić","Tozovac","Zorica Brunclik","Snežana Đurišić","Luis","Šerif Konjević","Saša Matić","Dejan Matić","Mitar Mirić","Marinko Rokvić","Jašar Ahmedovski","Ljuba Aličić","Mile Kitić","Era Ojdanić","Nedeljko Bajić Baja","Bora Drljača","Džej Ramadanovski","Dragan Kojić Keba","Nada Topčagić","Vera Matović","Mira Škorić","Novica Zdravković","Ipče Ahmedovski","Nino Rešić","Zorica Marković","Kemal Malovčić","Šeki Turković","Muharem Serbezovski","Milanče Radosavljević"],
+"Starogradske":["Zvonko Bogdan","Predrag Gojković Cune","Đorđe Marjanović","Milanče Radosavljević","Vasilija Radojčić","Olivera Katarina","Predrag Živković Tozovac","Bora Spužić Kvaka","Nada Mamula","Ansambl Svilen konac","Legende","Tamburaški orkestar"],
+"Pop-folk":["Lepa Brena","Dragana Mirković","Ceca","Aca Lukas","Seka Aleksić","Saša Matić","Dejan Matić","Saša Kovačević","Dara Bubamara","Indira Radić","Mile Kitić","Jelena Karleuša","Aleksandra Prijović","Tea Tairović","Milica Pavlović","Tanja Savić","Stoja","Viki Miljković","Goca Božinovska","Maja Berović","Nedeljko Bajić Baja","Nikola Rokvić","Darko Lazić","Milan Stanković","Milena Ćeranić","Jana","Jami","Ana Bekuta","Mitar Mirić","Aco Pejović","Bane Mojićević","Emir Đulović","Dženan Lončarević","Dado Polumenta"],
+"Pop":["Željko Joksimović","Marija Šerifović","Sergej Ćetković","Emina Jahović","Jelena Tomašević","Sara Jo","Konstrakta","Vlado Georgiev","Nina Badrić","Petar Grašo","Toše Proeski","Nataša Bekvalac","Aleksandra Radović","Goca Tržan","Kaliopi","Toni Cetinski","Massimo","Dženan Lončarević","Bojan Marović","Milan Stanković","Maya Sar","Jelena Rozga","Severina","Neda Ukraden","Zdravko Čolić","Doris Dragović","Tijana Bogićević","Ivana Peters"],
+"Rok":["Bajaga i Instruktori","Riblja Čorba","Van Gogh","Partibrejkers","Ekatarina Velika","YU Grupa","Bijelo Dugme","Crvena Jabuka","Parni Valjak","Galija","Kerber","Smak","Električni orgazam","Idoli","Šarlo Akrobata","Disciplina kičme","Generacija 5","Piloti","Neverne Bebe","Orthodox Celts","S.A.R.S.","Repetitor","Kanda Kodža i Nebojša","Zabranjeno Pušenje","Prljavo Kazalište","Psihomodo Pop","Atomsko Sklonište","Leb i sol","Film","Haustor"],
+"Rep/trep":["Beogradski Sindikat","Marčelo","Gru","Bad Copy","Coby","Relja","Devito","Nucci","Voyage","Fox","Surreal","THCF","Jala Brat","Buba Corelli","Rasta","Mimi Mercedez","Breskvica","Crni Cerak","Lacku","Zera","Corona","Vuk Mob","MC Stojan","Ajs Nigrutin","Who See","Prti Bee Gee","VIP","Frenkie","Edo Maajka","Senidah","Krankšvester"]
+};
+const foreign={
+"Hitovi":["The Weeknd","Dua Lipa","Taylor Swift","Bruno Mars","Rihanna","Eminem","Drake","Adele","Ed Sheeran","Billie Eilish","Harry Styles","Justin Bieber","Sia","Shakira","Lady Gaga","Katy Perry","Ariana Grande","Beyoncé"],
+"Pop":["Taylor Swift","The Weeknd","Dua Lipa","Rihanna","Adele","Bruno Mars","Lady Gaga","Katy Perry","Ariana Grande","Miley Cyrus","Olivia Rodrigo","Sabrina Carpenter","Justin Timberlake","Kesha","P!nk","Madonna","Robyn","Lana Del Rey","Sam Smith","Ellie Goulding"],
+"Rok":["Queen","The Beatles","Nirvana","AC/DC","Linkin Park","Coldplay","Bon Jovi","Metallica","Guns N' Roses","Red Hot Chili Peppers","Foo Fighters","The Rolling Stones","The Killers","Green Day","Oasis","The Cranberries","Muse","Arctic Monkeys","Radiohead","Imagine Dragons","U2","Pink Floyd"],
+"Rep/trep":["Eminem","Drake","Kendrick Lamar","Kanye West","Travis Scott","50 Cent","Snoop Dogg","Dr. Dre","Jay-Z","Nas","J. Cole","21 Savage","Future","Lil Wayne","Nicki Minaj","Cardi B","Post Malone","Tyler The Creator","Central Cee","Doja Cat"]
+};
+let region="mix",genre="Hitovi",pool=[],used=new Set(),song=null,step=0,mode="classic",won=false,timer=null,progressTimer=null,player=null,playerReady=false;
+
+function onYouTubeIframeAPIReady(){
+  player=new YT.Player("ytPlayer",{
+    width:"320",height:"180",
+    playerVars:{playsinline:1,controls:0,disablekb:1,fs:0,rel:0},
+    events:{
+      onReady:()=>{playerReady=true},
+      onError:()=>{$("feedback").textContent="YouTube nije uspeo da pusti ovaj snimak. Preskoči pesmu."}
+    }
+  });
+}
+(function loadYouTubeAPI(){
+  const tag=document.createElement("script");
+  tag.src="https://www.youtube.com/iframe_api";
+  document.head.appendChild(tag);
+})();
+
+function show(id){document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));$(id).classList.add("active");stop()}
+function stop(){
+  clearTimeout(timer);clearInterval(progressTimer);
+  if(playerReady&&player){try{player.stopVideo()}catch(e){}}
+}
+function norm(s){return(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim()}
+function cleanVideoTitle(s){
+  return (s||"").replace(/\[[^\]]*(official|video|audio|lyrics?)[^\]]*\]/ig," ")
+    .replace(/\([^)]*(official|video|audio|lyrics?|4k|hd)[^)]*\)/ig," ")
+    .replace(/\b(official music video|official video|official audio|lyrics video|lyric video|lyrics|audio|4k|hd)\b/ig," ")
+    .replace(/\s+/g," ").replace(/^[\s\-–—|]+|[\s\-–—|]+$/g,"").trim();
+}
+function mapVideo(item, requestedArtist, requestedTitle){
+  const raw=item.title||"";
+  let title=cleanVideoTitle(raw);
+  let artist=requestedArtist||item.channelTitle||"Nepoznat izvođač";
+  if(requestedArtist){
+    const n=norm(title),a=norm(requestedArtist);
+    if(n.startsWith(a)) title=title.slice(requestedArtist.length).replace(/^\s*[-–—|:]\s*/,"").trim()||title;
+    else {
+      const parts=title.split(/\s+[-–—|]\s+/);
+      if(parts.length>1 && norm(parts[0]).includes(a)){artist=parts[0];title=parts.slice(1).join(" — ")}
+    }
+  }else{
+    const parts=title.split(/\s+[-–—|]\s+/);
+    if(parts.length>1){artist=parts[0];title=parts.slice(1).join(" — ")}
+    else artist=item.channelTitle||"Nepoznat izvođač";
+  }
+  return {id:item.videoId,videoId:item.videoId,title:title||raw,artist:{name:artist},youtubeTitle:raw,channelTitle:item.channelTitle||""};
+}
+async function search(q,artist,title){
+  const r=await fetch("/api/youtube-search?q="+encodeURIComponent(q));
+  if(!r.ok){let msg="YouTube pretraga nije dostupna";try{msg=(await r.json()).error||msg}catch(e){}throw Error(msg)}
+  const j=await r.json();
+  const items=(j.items||[]).filter(x=>x.videoId);
+  return items.map(x=>mapVideo(x,artist,title));
+}
+function rankPlaylistResult(items,artist,title){
+  const na=norm(artist),nt=norm(title);
+  return [...items].sort((a,b)=>{
+    const score=x=>{
+      const raw=norm(x.youtubeTitle+" "+x.channelTitle);
+      return (raw.includes(nt)?5:0)+(raw.includes(na)?3:0)+(norm(x.channelTitle).includes(na)?2:0);
+    };
+    return score(b)-score(a);
+  })[0];
+}
+async function loadClassic(){
+  pool=[];used.clear();$("loadClassic").disabled=true;
+  $("classicStatus").textContent="Pretražujem YouTube…";
+  let artists=[];
+  if(region!=="foreign")artists.push(...(domestic[genre]||[]));
+  if(region!=="domestic")artists.push(...(foreign[genre]||[]));
+  // YouTube Data API search.list troši 100 quota jedinica po upitu.
+  // Biramo nasumičnih 8 izvođača po učitavanju da baza bude raznovrsna bez trošenja kvote.
+  artists=[...artists].sort(()=>Math.random()-.5).slice(0,8);
+  for(let i=0;i<artists.length;i++){
+    try{pool.push(...await search(artists[i],artists[i]))}catch(e){console.warn(e)}
+    $("classicStatus").textContent="Pretraženo "+(i+1)+"/"+artists.length+" izvođača · "+pool.length+" snimaka";
+  }
+  pool=[...new Map(pool.map(x=>[x.videoId,x])).values()];
+  $("loadClassic").disabled=false;
+  if(!pool.length){$("classicStatus").textContent="Nema rezultata. Proveri API ključ i pokušaj ponovo.";return}
+  mode="classic";$("mode").textContent="SEKUNDA";round();
+}
+async function loadPlaylist(){
+  pool=[];used.clear();
+  let lines=$("playlist").value.split(/\n/).map(x=>x.trim()).filter(Boolean);
+  $("loadPlaylist").disabled=true;
+  if(!lines.length){$("playlistStatus").textContent="Prvo nalepi pesme sa spiska."; $("loadPlaylist").disabled=false;return}
+  for(let i=0;i<lines.length;i++){
+    let p=lines[i].split(/\s+[—–-]\s+/),artist=p[0]||"",title=p.slice(1).join(" — ")||"";
+    try{
+      let found=await search((artist+" "+title).trim(),artist,title);
+      if(found.length)pool.push(rankPlaylistResult(found,artist,title));
+    }catch(e){console.warn(e)}
+    $("playlistStatus").textContent="Pronađeno "+pool.filter(Boolean).length+"/"+lines.length+" pesama";
+  }
+  pool=[...new Map(pool.filter(Boolean).map(x=>[x.videoId,x])).values()];
+  $("loadPlaylist").disabled=false;
+  if(!pool.length){$("playlistStatus").textContent="Nijedna pesma nije pronađena. Proveri format i YouTube API ključ.";return}
+  mode="playlist";$("mode").textContent="SPOTIFY SEKUNDA · YOUTUBE";round();
+}
+$("regions").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  region=b.dataset.r;$("regions").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
+});
+$("genres").innerHTML=Object.keys(domestic).map(g=>'<button data-g="'+g+'" class="'+(g===genre?'active':'')+'">'+g+'</button>').join("");
+$("genres").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  genre=b.dataset.g;$("genres").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
+});
+$("loadClassic").onclick=loadClassic;$("loadPlaylist").onclick=loadPlaylist;
+
+function round(){
+  stop();won=false;step=0;
+  let a=pool.filter(x=>!used.has(x.videoId));
+  if(!a.length){used.clear();a=pool}
+  song=a[Math.floor(Math.random()*a.length)];used.add(song.videoId);
+  $("feedback").textContent="";$("guess").value="";hideSuggestions();
+  $("correctBox").classList.add("hidden");$("finishBox").classList.add("hidden");$("statusTop").classList.add("hidden");
+  $("play").disabled=$("skip").disabled=$("submit").disabled=$("guess").disabled=false;
+  draw();show("game");
+}
+function draw(){
+  $("attemptLabel").textContent="Pokušaj "+(step+1)+" · "+String(steps[step]).replace(".",",")+" sekundi";
+  $("bar").style.width=(step/5*100)+"%";
+  $("attempts").innerHTML=steps.map((v,i)=>'<div class="attempt '+(i<step?'':'empty')+'">'+(i<step?"✓ ":"")+(i+1)+". pokušaj · "+String(v).replace(".",",")+" s</div>").join("");
+}
+function playClip(n){
+  if(!song)return;
+  if(!playerReady){$("feedback").textContent="YouTube plejer se još učitava. Sačekaj trenutak i klikni ponovo.";return}
+  stop();
+  try{
+    player.loadVideoById({videoId:song.videoId,startSeconds:0});
+    player.playVideo();
+    timer=setTimeout(()=>player.pauseVideo(),Math.max(.2,n)*1000);
+  }catch(e){$("feedback").textContent="Nije moguće pustiti ovaj YouTube snimak."}
+}
+$("play").onclick=()=>playClip(steps[step]);
+function advance(msg){if(won)return;stop();step++;$("feedback").textContent=msg;if(step>=5){finish();return}draw()}
+$("skip").onclick=()=>advance("Preskočio si pokušaj.");
+
+function hideSuggestions(){$("suggestions").classList.add("hidden");$("suggestions").innerHTML=""}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderSuggestions(){
+  let q=norm($("guess").value);if(!q||won){hideSuggestions();return}
+  let hits=pool.filter(t=>norm(t.title+" "+t.artist.name).includes(q)||norm(t.title).startsWith(q)||norm(t.artist.name).startsWith(q)).slice(0,8);
+  if(!hits.length){hideSuggestions();return}
+  $("suggestions").innerHTML=hits.map(t=>'<button type="button" class="suggestion" data-id="'+esc(t.videoId)+'"><span class="artist">'+esc(t.artist.name)+'</span><span class="sep">—</span><span class="track">'+esc(t.title)+'</span></button>').join("");
+  $("suggestions").classList.remove("hidden");
+  $("suggestions").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    let t=pool.find(x=>x.videoId===b.dataset.id);
+    if(t){$("guess").value=t.artist.name+" — "+t.title;hideSuggestions();$("guess").focus()}
+  });
+}
+$("guess").addEventListener("input",renderSuggestions);$("guess").addEventListener("focus",renderSuggestions);
+document.addEventListener("click",e=>{if(!e.target.closest(".suggest-wrap"))hideSuggestions()});
+
+function bindTimeline(rangeId,nowId,totalId){
+  $(rangeId).max=30;$(rangeId).value=0;$(nowId).textContent="0:00";$(totalId).textContent="0:30";
+}
+function check(){
+  if(won)return;hideSuggestions();
+  let g=norm($("guess").value),t=norm(song.title),a=norm(song.artist.name);
+  if(!g)return;
+  if(g===t||g===a||t.includes(g)||a.includes(g)||norm(song.artist.name+" "+song.title).includes(g)){
+    won=true;stop();$("feedback").textContent="Tačno!";
+    $("answer").textContent=song.artist.name+" — "+song.title;
+    $("correctBox").classList.remove("hidden");
+    $("statusTop").innerHTML="Tačan odgovor: <strong>"+esc(song.artist.name)+" — "+esc(song.title)+"</strong>";
+    $("statusTop").classList.remove("hidden");
+    $("play").disabled=$("skip").disabled=$("submit").disabled=$("guess").disabled=true;
+    bindTimeline("timeline","now","total");
+  }else{advance("Nije tačno — sledeći pokušaj.");$("guess").value=""}
+}
+$("submit").onclick=check;
+$("guess").onkeydown=e=>{if(e.key==="Enter")check();if(e.key==="Escape")hideSuggestions()};
+function finish(){
+  stop();hideSuggestions();
+  $("play").disabled=$("skip").disabled=$("submit").disabled=$("guess").disabled=true;
+  $("finalAnswer").textContent="Odgovor: "+song.artist.name+" — "+song.title;
+  $("statusTop").innerHTML="Rešenje: <strong>"+esc(song.artist.name)+" — "+esc(song.title)+"</strong>";
+  $("statusTop").classList.remove("hidden");$("finishBox").classList.remove("hidden");
+  bindTimeline("timelineFinish","nowFinish","totalFinish");$("bar").style.width="100%";
+}
+function fmt(n){n=Math.floor(n||0);return Math.floor(n/60)+":"+String(n%60).padStart(2,"0")}
+function startFull(rangeId,nowId){
+  if(!song||!playerReady){$("feedback").textContent="YouTube plejer se još učitava. Sačekaj trenutak.";return}
+  stop();player.loadVideoById({videoId:song.videoId,startSeconds:0});player.playVideo();
+  const r=$(rangeId),n=$(nowId);r.value=0;n.textContent="0:00";
+  progressTimer=setInterval(()=>{
+    if(!playerReady)return;
+    const state=player.getPlayerState();
+    if(state===YT.PlayerState.PLAYING){
+      const t=Math.min(30,player.getCurrentTime()||0);r.value=t;n.textContent=fmt(t);
+      if(t>=30){player.pauseVideo();clearInterval(progressTimer)}
+    }
+  },200);
+  timer=setTimeout(()=>{if(playerReady)player.pauseVideo();clearInterval(progressTimer)},30000);
+}
+$("replay").onclick=()=>startFull("timeline","now");
+$("replayFinish").onclick=()=>startFull("timelineFinish","nowFinish");
+$("pauseReplay").onclick=$("pauseFinish").onclick=()=>stop();
+$("timeline").oninput=()=>{
+  if(playerReady&&player){player.seekTo(Number($("timeline").value),true);$("now").textContent=fmt(Number($("timeline").value))}
+};
+$("timelineFinish").oninput=()=>{
+  if(playerReady&&player){player.seekTo(Number($("timelineFinish").value),true);$("nowFinish").textContent=fmt(Number($("timelineFinish").value))}
+};
+$("next").onclick=$("nextFinish").onclick=round;
+</script></body></html>
