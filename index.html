@@ -1,4 +1,4 @@
-<!doctype html><html lang="sr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SEKUNDA — Pogodi pesmu</title><meta name="description" content="Prepoznaj domaće i strane hitove za samo nekoliko sekundi."><meta name="theme-color" content="#090c10"><style>
+<!doctype html><html lang="sr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ko to peva? — Muzički kviz</title><meta name="description" content="Pusti pesmu, prepoznaj izvođača i pogodi naziv. Igraj sam ili izazovi društvo u muzičkom kvizu Ko to peva?"><meta name="theme-color" content="#f7f5ef"><style>
 :root{--bg:#101110;--surface:#191c19;--surface2:#232722;--line:#343a32;--text:#f1f0e9;--muted:#a5aa9f;--accent:#d6a85f;--accentText:#19170f}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}.app{max-width:850px;margin:auto;padding:24px 18px 60px}.brand{font-weight:850;letter-spacing:1.5px;font-size:14px;color:#e9e7dc}.brand span{color:var(--accent)}.screen{display:none}.screen.active{display:block}.hero{text-align:center;margin:62px 0 34px}.hero h1{font-size:clamp(46px,8vw,66px);letter-spacing:-4px;line-height:1;margin:10px 0 18px}.muted,.info{color:var(--muted)}.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card,.panel{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:22px;color:var(--text)}.card{text-align:left;min-height:160px;cursor:pointer;transition:border-color .15s,background .15s}.card:hover{border-color:#747c6d;background:#1e221e}.card h2{margin:8px 0}.card p{font-size:13px;color:var(--muted)}button{font:inherit}.back,.secondary,.filters button{background:var(--surface2);border:1px solid var(--line);color:var(--text);padding:10px 15px;border-radius:10px;cursor:pointer}.back{margin:18px 0}.filters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}.filters button{border-radius:22px;padding:8px 14px;color:#c4c8bd}.filters button.active{background:#d9d9ce;color:#20221d;border-color:#d9d9ce}.primary{background:var(--accent);color:var(--accentText);border:1px solid var(--accent);border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;min-height:42px}.primary:hover{background:#e2b873}.info{text-align:center;font-size:13px;margin:13px 0;line-height:1.5}.attempts{display:grid;gap:7px;margin-top:14px}.attempt{padding:10px;text-align:center;background:var(--surface2);border:1px solid transparent;border-radius:9px}.attempt.empty{background:transparent;border-color:var(--line);color:#858b80}.duration{text-align:center;color:var(--muted);margin:12px}.playrow{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0}.guess{display:flex;gap:8px;margin:18px auto;max-width:560px}.guess input,.playlist{width:100%;background:#141714;border:1px solid #41483e;color:var(--text);border-radius:10px;padding:12px 13px;font:inherit;min-width:0}.playlist{min-height:150px;resize:vertical}.result{text-align:center;margin:14px 0;min-height:24px;color:var(--muted)}.answer{font-size:20px;font-weight:750;text-align:center;margin:14px 0 18px}.progress{height:5px;background:#30362f;border-radius:8px;overflow:hidden;margin:14px 0}.progress div{height:100%;background:var(--accent);width:0;transition:width .15s}.timeline{width:min(560px,100%);display:block;margin:10px auto;accent-color:var(--accent)}.small{font-size:12px;color:var(--muted)}.hidden{display:none!important}button:disabled{opacity:.42;cursor:not-allowed}.game-status{border:1px solid var(--line);background:#171b17;border-radius:12px;padding:12px 15px;text-align:center;margin:12px 0 18px}
 .suggest-wrap{position:relative;flex:1;min-width:0}.suggestions{position:absolute;z-index:20;top:calc(100% + 6px);left:0;right:0;background:#1c211c;border:1px solid #485044;border-radius:10px;box-shadow:0 12px 30px #0008;overflow:hidden;max-height:260px;overflow-y:auto}.suggestion{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:11px 13px;background:transparent;border:0;border-bottom:1px solid #343a32;color:var(--text);cursor:pointer;white-space:nowrap}.suggestion:last-child{border-bottom:0}.suggestion:hover,.suggestion.active{background:#2a3128}.suggestion .artist{color:#c4c8bd;font-weight:650}.suggestion .sep{color:#858b80}.suggestion .track{color:#f1f0e9}.guess{align-items:flex-start}
@@ -237,8 +237,127 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#home .cards>.card{transition:none}}
 </style>
-</head><body><aside id="siteVolumeDock" aria-label="Jačina zvuka"><span class="volume-icon" id="siteVolumeIcon">🔊</span><label for="siteVolume">ZVUK</label><input id="siteVolume" type="range" min="0" max="100" value="35" step="1" aria-label="Jačina zvuka sajta"><output id="siteVolumeValue" for="siteVolume">35%</output></aside><div class="app"><div class="brand">SEKUNDA<span>.</span></div>
-<section id="home" class="screen active"><div class="hero"><div class="muted">KOLIKO TI JE DOVOLJNO?</div><h1>SEKUNDA.</h1><p class="muted">Koliko ti je sekundi dovoljno da prepoznaš hit?</p></div><div class="cards"><button class="card" onclick="show('setup')">🎧<h2>Sekunda</h2><p>Nasumične domaće i strane pesme.</p></button><button class="card" onclick="show('playlistSetup')">♫<h2>Spotify Sekunda</h2><p>Nasumično iz tvoje plejliste.</p></button><button class="card" onclick="show('artistSetup')">🎤<h2>Artist Run</h2><p>Samo jedan izvođač. Prepoznaj njegove pesme za 0,2 do 15 sekundi.</p></button><button class="card" onclick="show('multiSetup')">⚡<h2>Multiplayer</h2><p>Takmiči se sa prijateljima.</p></button><button class="card" onclick="show('multiSetup');setTimeout(()=>{const m=document.getElementById('mpMode');if(m){m.value='multilista';m.dispatchEvent(new Event('change'));}},0)">♫<h2>Multilista</h2><p>Spotify Sekunda, ali sa ekipom i zajedničkim leaderboardom.</p></button></div></section>
+
+<style id="kotop-brand-system">
+:root{
+ --bg:#f7f5ef;--surface:#fff;--surface2:#f0eee8;--line:#e5e1d8;
+ --text:#20221f;--muted:#777970;--accent:#ed604b;--accentText:#fff;
+ --success:#287c57;--danger:#bd3f34;--shadow:0 12px 34px rgba(42,39,30,.07);
+}
+html{background:var(--bg);scroll-behavior:smooth}
+body{background:var(--bg)!important;color:var(--text)!important;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;letter-spacing:-.015em}
+.app{width:min(1080px,100%);max-width:1080px;padding:24px 30px 90px}
+.brand{display:flex;align-items:center;gap:8px;color:#20221f;font-size:16px;font-weight:950;letter-spacing:-.055em}
+.brand .brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--accent);color:white;font-size:20px}
+.brand .brand-q{color:var(--accent);margin-left:-8px}
+.brand .brand-tag{margin-left:8px;padding:5px 8px;border:1px solid var(--line);border-radius:999px;color:#8a8b82;font-size:9px;letter-spacing:1.3px;font-weight:850}
+.hero{margin:clamp(60px,10vh,108px) 0 48px;text-align:left}
+#home .hero{max-width:760px;margin:clamp(68px,11vh,112px) auto 52px}
+.hero:before{display:none}
+.hero>.muted,.mp-eyebrow{display:inline-flex;align-items:center;gap:7px;color:var(--accent);font-size:11px;font-weight:900;letter-spacing:1.6px}
+.hero>.muted:before{content:"";width:20px;height:2px;background:var(--accent);border-radius:2px}
+.hero h1,#home .hero h1{font-size:clamp(56px,9vw,94px);line-height:.98;letter-spacing:-.085em;font-weight:950;color:#20221f;margin:20px 0 18px}
+#home .hero h1 em{font-style:normal;color:var(--accent)}
+.hero p,#home .hero p{max-width:550px;margin:0;color:#6f7169;font-size:clamp(16px,2vw,19px);line-height:1.6}
+.cards{max-width:900px;margin:0 auto;gap:14px}
+#home .cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;max-width:900px}
+#home .cards>.card{grid-column:span 2;min-height:190px;padding:24px;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 3px 12px rgba(35,32,25,.025);display:flex;flex-direction:column;align-items:flex-start;text-align:left;transition:transform .18s,box-shadow .18s,border-color .18s}
+#home .cards>.card:nth-child(4){grid-column:2/span 2}
+#home .cards>.card:nth-child(5){grid-column:4/span 2}
+#home .cards>.card:before{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#fff0ed;border:1px solid #f9d9d3;color:var(--accent);font-size:21px}
+#home .cards>.card:nth-child(1):before{content:"♪"}
+#home .cards>.card:nth-child(2):before{content:"♫"}
+#home .cards>.card:nth-child(3):before{content:"♬"}
+#home .cards>.card:nth-child(4):before{content:"⚡"}
+#home .cards>.card:nth-child(5):before{content:"☷"}
+#home .cards>.card:after{display:none}
+#home .cards>.card h2{font-size:21px;line-height:1.2;letter-spacing:-.045em;color:#242620;margin:17px 0 7px}
+#home .cards>.card p{font-size:13px;line-height:1.55;color:#777970;margin:0;max-width:260px}
+#home .cards>.card:hover{transform:translateY(-3px);border-color:#efaa9e;box-shadow:0 14px 30px rgba(50,38,30,.08);background:#fff}
+.card,.panel{background:#fff!important;color:var(--text)!important;border:1px solid var(--line)!important;border-radius:18px!important;box-shadow:var(--shadow)}
+.back,.secondary,.filters button{background:#fff!important;border:1px solid #dedbd2!important;color:#34362f!important;border-radius:11px!important}
+.back:hover,.secondary:hover,.filters button:hover{background:#f2f0e9!important;border-color:#c9c4b8!important}
+.primary{background:var(--accent)!important;border:1px solid var(--accent)!important;color:white!important;border-radius:11px!important;box-shadow:0 5px 14px #ed604b22!important}
+.primary:hover{background:#d94e3b!important}
+.filters button.active{background:#252720!important;color:white!important;border-color:#252720!important}
+section>h2{color:#20221f;letter-spacing:-.055em}
+#setup,#playlistSetup,#artistSetupPanel{background:#fff!important;border:1px solid var(--line)!important;border-radius:20px!important;box-shadow:var(--shadow)!important}
+#setup .info,#playlistSetup .info{text-align:left}
+.guess input,.playlist,.mp-field{background:#fff!important;color:#242620!important;border:1px solid #dcd8ce!important;border-radius:11px!important}
+.guess input:focus,.playlist:focus,.mp-field:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px #ed604b20!important}
+input::placeholder,textarea::placeholder{color:#9b9b93!important}
+.suggestions{background:#fff!important;border:1px solid #dedbd2!important;box-shadow:0 12px 28px #28251d18!important}
+.suggestion{color:#282a24!important;border-color:#eeece5!important}
+.suggestion:hover,.suggestion.active{background:#fff1ee!important}
+.suggestion .artist{color:var(--accent)!important}
+.attempt{background:#f0eee8!important;border-color:#e5e1d8!important;color:#3a3c35!important}
+.attempt.empty{background:#fff!important;border-color:#e5e1d8!important;color:#a1a198!important}
+.duration{color:var(--accent)!important}
+.progress{background:#e9e6dd!important}
+.progress div{background:var(--accent)!important}
+.timeline{accent-color:var(--accent)!important}
+.game-status{background:#fff5f2!important;border:1px solid #f2c9c0!important;color:#4b312c!important}
+.result,.info,.muted,.small{color:#777970!important}
+.answer{color:#242620!important}
+.playlist-help{background:#fff8f5!important;border:1px solid #f2d8d1!important;color:#44453f!important}
+.playlist-help strong,.playlist-help a{color:#c84c3b!important}
+.mp-heading{margin:56px auto 36px}
+.mp-heading h1{color:#20221f!important}
+.mp-heading h1 span{color:var(--accent)!important}
+.mp-heading p{color:#777970!important}
+.mp-entry-card{background:#fff!important;border:1px solid var(--line)!important;border-radius:18px!important;box-shadow:var(--shadow)!important}
+.mp-create-card{border-color:#efb3a9!important}
+.mp-entry-icon{background:#fff0ed!important;color:var(--accent)!important}
+.mp-entry-icon-alt{background:#f1f0eb!important;color:#66695f!important}
+.mp-entry-kicker,.mp-entry-card label{color:#777970!important}
+.mp-entry-card h2{color:#242620!important}
+.mp-entry-card p{color:#777970!important}
+.mp-field{background:#fff!important;color:#242620!important}
+.mp-code-input{text-transform:uppercase}
+.mp-live{background:#f0f8f2!important;border-color:#cce4d3!important;color:#287c57!important}
+.mp-live i{background:#36a56c!important;box-shadow:0 0 8px #36a56c55!important}
+.mp-rank-row,.mp-player{background:#fff!important;border:1px solid var(--line)!important;color:#242620!important;box-shadow:0 3px 12px #28251d08}
+.mp-rank-row:first-child{background:#fff8f5!important;border-color:#f0c1b8!important}
+.mp-rank-name,.mp-rank-score{color:#242620!important}
+.mp-rank-number{background:#f0eee8!important;color:#44463f!important}
+.mp-rank-row:first-child .mp-rank-number{background:var(--accent)!important;color:white!important}
+.mp-rank-sub{background:#e9e6dd!important}
+.mp-rank-fill{background:var(--accent)!important}
+#mpChat,#mpRoundBoard{background:#f7f5ef!important;border-color:#e5e1d8!important;color:#33352f!important}
+.mp-chat-line{background:#fff!important;color:#33352f!important}
+#mpHostSettings{background:#faf9f6!important}
+#mpGame .hero h1{color:var(--accent)!important}
+#mpGame>.panel{background:#fff!important}
+#mpRoundBoard{border:1px solid var(--line)!important}
+#siteVolumeDock{background:rgba(255,255,255,.96)!important;border:1px solid #dedbd2!important;box-shadow:0 8px 28px #28251d18!important}
+#siteVolumeDock label{color:#777970!important}
+#siteVolumeValue{color:#242620!important}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #ed604b66!important;outline-offset:3px}
+@media(max-width:760px){
+ .app{padding:18px 17px 70px}
+ #home .hero{margin:64px auto 38px}
+ #home .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ #home .cards>.card{grid-column:auto;min-height:175px;padding:19px}
+ #home .cards>.card:nth-child(4){grid-column:1}
+ #home .cards>.card:nth-child(5){grid-column:2;width:auto;justify-self:stretch}
+ #home .cards>.card h2{font-size:18px;margin:13px 0 6px}
+ #home .cards>.card p{font-size:12px}
+ .mp-entry-grid{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+ .app{padding-left:14px;padding-right:14px}
+ .brand-tag{display:none!important}
+ #home .hero h1{font-size:clamp(54px,15vw,76px)}
+ #home .cards{grid-template-columns:1fr}
+ #home .cards>.card,#home .cards>.card:nth-child(4),#home .cards>.card:nth-child(5){grid-column:1;min-height:130px;width:100%;padding:18px}
+ #home .cards>.card:before{width:34px;height:34px}
+ #home .cards>.card h2{margin:9px 0 4px}
+ .mp-heading{margin:38px auto 24px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head><body><aside id="siteVolumeDock" aria-label="Jačina zvuka"><span class="volume-icon" id="siteVolumeIcon">🔊</span><label for="siteVolume">ZVUK</label><input id="siteVolume" type="range" min="0" max="100" value="35" step="1" aria-label="Jačina zvuka sajta"><output id="siteVolumeValue" for="siteVolume">35%</output></aside><div class="app"><div class="brand"><span class="brand-mark">♫</span> KO TO PEVA<span class="brand-q">?</span><span class="brand-tag">MUZIČKI KVIZ</span></div>
+<section id="home" class="screen active"><div class="hero"><div class="muted">MUZIČKI KVIZ ZA EKIPU I SOLO IGRU</div><h1>Ko to <em>peva?</em></h1><p class="muted">Čuješ pesmu. Prepoznaješ hit. Koliko brzo znaš odgovor?</p></div><div class="cards"><button class="card" onclick="show('setup')">🎧<h2>Brzi kviz</h2><p>Nasumične domaće i strane pesme. Prepoznaj ih za par sekundi.</p></button><button class="card" onclick="show('playlistSetup')">♫<h2>Moja plejlista</h2><p>Igraj uz pesme koje sam izabereš sa Spotify-ja.</p></button><button class="card" onclick="show('artistSetup')">🎤<h2>Jedan izvođač</h2><p>Izaberi omiljenog izvođača i pogodi njegove pesme.</p></button><button class="card" onclick="show('multiSetup')">⚡<h2>Izazovi društvo</h2><p>Napravi sobu i vidi ko najbolje poznaje muziku.</p></button><button class="card" onclick="show('multiSetup');setTimeout(()=>{const m=document.getElementById('mpMode');if(m){m.value='multilista';m.dispatchEvent(new Event('change'));}},0)">♫<h2>Zajednička plejlista</h2><p>Takmičite se uz istu Spotify plejlistu.</p></button></div></section>
 
 <section id="multiSetup" class="screen mp-screen">
   <button class="back" onclick="show('home')">← Nazad</button>
@@ -259,15 +378,15 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   <div id="mpStatus" class="info mp-status" role="status" aria-live="polite"></div>
 </section>
 <section id="mpLobby" class="screen"><button class="back" id="mpLeave">← Napusti sobu</button><div class="panel"><div class="small">KOD SOBE</div><h1 id="mpRoomCode"></h1>
-<div id="mpHostSettings" class="panel hidden"><h3>PODEŠAVANJA PARTIJE</h3><label class="small">Mod igre</label><select id="mpMode" class="playlist"><option value="classic">Sekunda — nasumični hitovi</option><option value="multilista">Multilista — moja Spotify plejlista</option></select><div id="mpClassicSettings"><label class="small">Trajanje runde</label><select id="mpDuration" class="playlist"><option value="15">15 sekundi</option><option value="20">20 sekundi</option><option value="30" selected>30 sekundi</option><option value="45">45 sekundi</option><option value="60">60 sekundi</option></select>
+<div id="mpHostSettings" class="panel hidden"><h3>PODEŠAVANJA PARTIJE</h3><label class="small">Mod igre</label><select id="mpMode" class="playlist"><option value="classic">Sekunda — nasumični hitovi</option><option value="multilista">Zajednička plejlista — za ekipu</option></select><div id="mpClassicSettings"><label class="small">Trajanje runde</label><select id="mpDuration" class="playlist"><option value="15">15 sekundi</option><option value="20">20 sekundi</option><option value="30" selected>30 sekundi</option><option value="45">45 sekundi</option><option value="60">60 sekundi</option></select>
 <label class="small">Region</label><select id="mpRegion" class="playlist"><option value="domestic">Domaća</option><option value="foreign">Strana</option><option value="both">Domaća + strana</option></select>
 <label class="small">Žanr</label><select id="mpGenre" class="playlist"><option>Hitovi</option><option>Narodna</option><option>Starogradske</option><option>Pop-folk</option><option>Pop</option><option>Rok</option><option>Rep/trep</option><option>Balade</option></select></div><div id="mpMultilistaSettings" class="hidden"><label class="small">Pesme iz Spotify plejliste</label><textarea id="mpPlaylist" class="playlist" placeholder="Dino Merlin — Kad si rekla da me voliš&#10;The Weeknd — Blinding Lights"></textarea><p class="small">Nalepi izvezenu listu (Izvođač — Pesma). Do 30 pesama po partiji. Svima se učitava isti izbor.</p><div class="playlist-help"><strong>Kako da ubaciš Spotify plejlistu</strong><ol><li>Izvezi je preko <a href="https://www.chosic.com/spotify-playlist-exporter/" target="_blank" rel="noopener">Chosic Spotify Playlist Exporter</a>.</li><li>Izaberi TXT, kopiraj pesme i nalepi ih ovde.</li></ol></div></div><button class="primary" id="mpSave">Sačuvaj podešavanja</button></div>
 <h3>Igrači <span id="mpCount" class="small"></span></h3><div id="mpPlayers" class="cards"></div><div class="playrow"><button class="primary" id="mpReady">Spreman sam</button><button class="primary hidden" id="mpStart">Pokreni partiju</button><button class="secondary hidden" id="mpAgain">PLAY AGAIN</button></div><div id="mpNotice" class="info"></div><div class="mp-leaderboard-heading"><div><span class="mp-eyebrow">RANG LISTA</span><h3>Leaderboard</h3></div><span class="mp-live"><i></i> UŽIVO</span></div><div id="mpBoard" class="mp-leaderboard"></div>
 <div class="panel"><h3>Lobby chat</h3><div id="mpChat" style="height:180px;overflow:auto"></div><div class="playrow"><input id="mpMessage" class="playlist" maxlength="300" placeholder="Napiši poruku"><button class="secondary" id="mpSend">Pošalji</button></div></div></div></section>
 <section id="mpGame" class="screen"><button class="back" id="mpGameLeave">← Nazad u lobby</button><div class="hero"><div class="muted" id="mpRoundLabel">RUNDA 1 / 10</div><h1 id="mpCountdown">3</h1><p id="mpGameStatus">Priprema pesme…</p></div><div class="panel" style="max-width:650px;margin:auto"><div class="progress"><div id="mpTimeBar"></div></div><div class="playrow"><button class="primary" id="mpPlayAudio" aria-pressed="false">▶ Pusti pesmu</button></div><div class="guess mp-guess-row"><div class="suggest-wrap"><input id="mpGuess" placeholder="Izvođač ili naziv pesme…" maxlength="120" autocomplete="off" aria-label="Pogodi pesmu"><div id="mpSuggestions" class="suggestions hidden"></div></div><button class="primary" id="mpSubmitGuess">POGODI</button><button class="secondary" id="mpSkip">PRESKOČI</button></div><div class="result" id="mpFeedback"></div><div id="mpReveal" class="answer hidden"></div><div id="mpRoundBoard" class="info"></div><div class="playrow"><button class="primary hidden" id="mpNextRound">Sledeća runda →</button></div></div></section><section id="mpPodium" class="screen"><div class="hero"><div class="muted">KRAJ PARTIJE</div><h1>GG!</h1></div><div id="mpWinners" class="cards"></div><div class="playrow"><button class="primary" id="mpPodiumAgain">PLAY AGAIN</button><button class="secondary" id="mpPodiumLobby">Lobby</button></div></section>
 <section id="setup" class="screen"><button class="back" onclick="show('home')">← Nazad</button><h2>Izaberi muziku</h2><div class="filters" id="regions"><button class="active" data-r="domestic">Domaća</button><button data-r="foreign">Strana</button></div><div class="filters" id="genres"></div><p class="info">Pesme se pronalaze na YouTube-u.</p><button class="primary" id="loadClassic">Učitaj pesme i igraj</button><div class="info" id="classicStatus"></div></section>
-<section id="artistSetup" class="screen"><button class="back" onclick="show('home')">← Nazad</button><h2>Artist Run</h2><p class="muted">Izaberi izvođača i pogodi njegove pesme. Ista pravila kao u Sekundi — 0,2, 0,5, 2, 7 i 15 sekundi.</p><div id="artistSetupPanel" class="panel"><label for="artistName" class="small">IME IZVOĐAČA</label><input id="artistName" class="playlist" style="min-height:52px;height:52px;resize:none" placeholder="Npr. Grše" autocomplete="off"><button class="primary" id="loadArtist" style="width:100%;margin-top:12px">Učitaj pesme i igraj</button><div class="info" id="artistStatus"></div></div></section>
-<section id="playlistSetup" class="screen"><button class="back" onclick="show('home')">← Nazad</button><h2>Spotify Sekunda</h2><p class="muted">Ubaci listu pesama sa Spotify plejliste i igraj samo sa svojim izborom.</p><div class="playlist-help"><strong>Kako da izvučeš pesme iz Spotify plejliste</strong><ol><li>Kopiraj link svoje Spotify playliste.</li><li>Otvori <a href="https://www.chosic.com/spotify-playlist-exporter/" target="_blank" rel="noopener">Chosic Spotify Playlist Exporter</a> i nalepi link.</li><li>Izaberi format <b>TXT</b> i pokreni export.</li><li>Kopiraj tekst sa spiskom pesama i nalepi ga u polje ispod.</li></ol><span class="small">Najbolje radi kada je svaka pesma u formatu: Izvođač — Naziv pesme.</span></div><textarea id="playlist" class="playlist" placeholder="Dino Merlin — Kad si rekla da me voliš&#10;The Weeknd — Blinding Lights"></textarea><p class="small">Pesme se traže na YouTube-u; za svaku stavku treba internet pretraga.</p><button class="primary" id="loadPlaylist">Učitaj plejlistu</button><div class="info" id="playlistStatus"></div></section>
+<section id="artistSetup" class="screen"><button class="back" onclick="show('home')">← Nazad</button><h2>Jedan izvođač</h2><p class="muted">Izaberi izvođača i pogodi njegove pesme. Ista pravila kao u Sekundi — 0,2, 0,5, 2, 7 i 15 sekundi.</p><div id="artistSetupPanel" class="panel"><label for="artistName" class="small">IME IZVOĐAČA</label><input id="artistName" class="playlist" style="min-height:52px;height:52px;resize:none" placeholder="Npr. Grše" autocomplete="off"><button class="primary" id="loadArtist" style="width:100%;margin-top:12px">Učitaj pesme i igraj</button><div class="info" id="artistStatus"></div></div></section>
+<section id="playlistSetup" class="screen"><button class="back" onclick="show('home')">← Nazad</button><h2>Moja plejlista</h2><p class="muted">Ubaci listu pesama sa Spotify plejliste i igraj samo sa svojim izborom.</p><div class="playlist-help"><strong>Kako da izvučeš pesme iz Spotify plejliste</strong><ol><li>Kopiraj link svoje Spotify playliste.</li><li>Otvori <a href="https://www.chosic.com/spotify-playlist-exporter/" target="_blank" rel="noopener">Chosic Spotify Playlist Exporter</a> i nalepi link.</li><li>Izaberi format <b>TXT</b> i pokreni export.</li><li>Kopiraj tekst sa spiskom pesama i nalepi ga u polje ispod.</li></ol><span class="small">Najbolje radi kada je svaka pesma u formatu: Izvođač — Naziv pesme.</span></div><textarea id="playlist" class="playlist" placeholder="Dino Merlin — Kad si rekla da me voliš&#10;The Weeknd — Blinding Lights"></textarea><p class="small">Pesme se traže na YouTube-u; za svaku stavku treba internet pretraga.</p><button class="primary" id="loadPlaylist">Učitaj plejlistu</button><div class="info" id="playlistStatus"></div></section>
 <section id="game" class="screen"><button class="back" onclick="show('home')">← Izlaz</button><div class="info" id="mode"></div><div id="statusTop" class="game-status hidden"></div><h2 style="text-align:center">Koja je ovo pesma?</h2><div class="duration" id="attemptLabel"></div><div class="progress"><div id="bar"></div></div><div class="playrow"><button class="primary" id="play">▶ Pusti isečak</button><button class="secondary" id="skip">Preskoči</button></div><div class="attempts" id="attempts"></div><div class="guess"><div class="suggest-wrap"><input id="guess" autocomplete="off" placeholder="Unesi naziv pesme ili izvođača"><div id="suggestions" class="suggestions hidden"></div></div><button class="primary" id="submit">Pogodi</button></div><div class="result" id="feedback"></div>
 <div id="correctBox" class="hidden"><div class="answer" id="answer"></div><p class="info">Preslušaj dostupni preview do 30 sekundi i pomeraj traku.</p><div class="playrow"><button class="primary" id="replay">▶ Pusti pesmu</button><button class="secondary" id="pauseReplay">Pauziraj</button></div><input class="timeline" id="timeline" type="range" min="0" max="30" step=".1" value="0"><div class="info"><span id="now">0:00</span> / <span id="total">0:30</span></div><div class="playrow"><button class="secondary" id="next">Sledeća pesma →</button></div></div>
 <div id="finishBox" class="hidden"><div class="answer" id="finalAnswer"></div><div class="playrow"><button class="primary" id="replayFinish">▶ Pusti pesmu</button><button class="secondary" id="pauseFinish">Pauziraj</button></div><input class="timeline" id="timelineFinish" type="range" min="0" max="30" step=".1" value="0"><div class="info"><span id="nowFinish">0:00</span> / <span id="totalFinish">0:30</span></div><button class="secondary" id="nextFinish">Sledeća pesma →</button></div></section></div><div class="yt-player-wrap" aria-hidden="true"><div id="ytPlayer"></div></div>
