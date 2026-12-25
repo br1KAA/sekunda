@@ -508,6 +508,148 @@ input::placeholder,textarea::placeholder{color:#85969e!important}
 @media(prefers-reduced-motion:reduce){.screen{animation:none!important}}
 </style>
 
+
+<style id="kotopeva-original-audio-lab">
+:root{
+ --bg:#151619;--surface:#202226;--surface2:#292c31;--line:#393c42;
+ --text:#f2f0e9;--muted:#a4a39d;--accent:#d8ff55;--accentText:#171914;
+ --secondaryAccent:#a99bff;--success:#82d6a0;--danger:#ff7c70;
+ --shadow:0 18px 48px #0005;
+}
+html{background:var(--bg)!important;scroll-behavior:smooth}
+body{
+ color:var(--text)!important;background-color:var(--bg)!important;
+ background-image:linear-gradient(#ffffff05 1px,transparent 1px),linear-gradient(90deg,#ffffff05 1px,transparent 1px),radial-gradient(ellipse at 80% 12%,#514a7025,transparent 38%)!important;
+ background-size:48px 48px,48px 48px,auto!important;background-attachment:fixed!important;
+ font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;letter-spacing:-.02em
+}
+body:before{content:none!important}
+.app{position:relative;z-index:1;width:min(1080px,100%);max-width:1080px;padding:25px 30px 90px}
+.brand{display:flex;align-items:center;gap:9px;color:#f2f0e9!important;font-size:14px!important;font-weight:950;letter-spacing:.04em!important}
+.brand .brand-mark{width:34px;height:34px;border-radius:10px;background:var(--accent);color:#171914;font-size:20px;box-shadow:0 0 24px #d8ff5522}
+.brand .brand-q{color:var(--accent)}
+.brand .brand-tag{border:1px solid #48494b;color:#aaa9a2;border-radius:5px;letter-spacing:1.4px}
+.screen{animation:labIn .28s ease both}
+@keyframes labIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+#home .hero{
+ position:relative;display:block;max-width:900px;text-align:left;
+ margin:clamp(65px,12vh,125px) auto 42px;padding:0 0 34px;
+ border-bottom:1px solid #414248
+}
+#home .hero>.muted{display:flex;align-items:center;gap:10px;color:var(--accent)!important;font-size:10px;font-weight:900;letter-spacing:2.1px}
+#home .hero>.muted:before{content:"01 / LISTENING ROOM";display:inline-block;color:#96958e;font-size:9px;letter-spacing:1.6px;font-weight:750}
+#home .hero h1{
+ position:relative;width:auto;max-width:700px;margin:20px 0 15px;padding:0;
+ border:0;outline:0;border-radius:0;background:none;box-shadow:none;
+ color:#f2f0e9!important;font-size:clamp(58px,9vw,108px);font-weight:950;
+ letter-spacing:-.09em;line-height:.9;text-transform:uppercase
+}
+#home .hero h1:before{content:none}
+#home .hero h1 em{color:var(--accent)!important;font-style:normal}
+#home .hero p{margin:0;color:#aaa9a2!important;font-size:16px;line-height:1.6;max-width:520px}
+#home .hero:after{
+ content:"";position:absolute;right:3%;bottom:35px;width:190px;height:62px;opacity:.9;
+ background:linear-gradient(90deg,transparent 0 4%,var(--accent) 4% 6%,transparent 6% 10%,var(--secondaryAccent) 10% 12%,transparent 12% 16%,var(--accent) 16% 19%,transparent 19% 23%,var(--secondaryAccent) 23% 26%,transparent 26% 30%,var(--accent) 30% 34%,transparent 34% 38%,var(--secondaryAccent) 38% 42%,transparent 42% 46%,var(--accent) 46% 51%,transparent 51% 55%,var(--secondaryAccent) 55% 59%,transparent 59% 63%,var(--accent) 63% 68%,transparent 68% 72%,var(--secondaryAccent) 72% 77%,transparent 77% 81%,var(--accent) 81% 86%,transparent 86%);
+ clip-path:polygon(0 46%,4% 46%,4% 28%,8% 28%,8% 60%,12% 60%,12% 12%,16% 12%,16% 82%,20% 82%,20% 37%,24% 37%,24% 5%,28% 5%,28% 94%,32% 94%,32% 30%,36% 30%,36% 62%,40% 62%,40% 18%,44% 18%,44% 75%,48% 75%,48% 38%,52% 38%,52% 5%,56% 5%,56% 91%,60% 91%,60% 29%,64% 29%,64% 70%,68% 70%,68% 15%,72% 15%,72% 82%,76% 82%,76% 40%,80% 40%,80% 6%,84% 6%,84% 90%,88% 90%,88% 34%,92% 34%,92% 64%,96% 64%,96% 42%,100% 42%,100% 55%,0 55%);
+}
+#home .cards{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
+ max-width:900px;margin:0 auto
+}
+#home .cards>.card,#home .cards>.card:nth-child(n){
+ position:relative;grid-column:auto;min-height:145px;padding:23px 24px 20px 76px;
+ display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;
+ background:#202226!important;border:1px solid #3b3d43!important;border-radius:13px!important;
+ box-shadow:0 6px 18px #0002!important;color:#f2f0e9!important;transition:transform .18s,border-color .18s,background .18s
+}
+#home .cards>.card:first-child{grid-column:1/-1;min-height:165px;background:linear-gradient(105deg,#282b30,#202226 70%)!important;border-color:#6b714c!important}
+#home .cards>.card:before{
+ content:"";position:absolute;left:23px;top:50%;transform:translateY(-50%);
+ display:grid;place-items:center;width:38px;height:38px;border-radius:10px;
+ background:#d8ff5518;border:1px solid #d8ff5550;color:var(--accent);font-size:20px
+}
+#home .cards>.card:nth-child(1):before{content:"▶"}
+#home .cards>.card:nth-child(2):before{content:"♫";background:#a99bff18;border-color:#a99bff55;color:#b7aaff}
+#home .cards>.card:nth-child(3):before{content:"◎"}
+#home .cards>.card:nth-child(4):before{content:"↗";background:#a99bff18;border-color:#a99bff55;color:#b7aaff}
+#home .cards>.card:nth-child(5):before{content:"≋"}
+#home .cards>.card:after{content:"↗";display:block;position:absolute;right:22px;top:20px;color:#777970;font-size:17px;opacity:.8}
+#home .cards>.card h2{margin:0 0 7px;color:#f2f0e9!important;font-size:20px;font-weight:850;letter-spacing:-.045em;line-height:1.2}
+#home .cards>.card p{margin:0;color:#aaa9a2!important;font-size:13px;line-height:1.5;max-width:340px}
+#home .cards>.card:hover{transform:translateY(-3px);background:#292c31!important;border-color:#d8ff5580!important}
+#home .cards>.card:first-child h2{font-size:25px}
+#home .cards>.card:first-child p{max-width:520px}
+.back,.secondary,.filters button{background:#25272c!important;border:1px solid #484a50!important;color:#eee!important;border-radius:9px!important}
+.back:hover,.secondary:hover,.filters button:hover{background:#32353b!important;border-color:#777!important}
+.primary{background:var(--accent)!important;border:1px solid var(--accent)!important;color:#171914!important;border-radius:9px!important;box-shadow:0 5px 18px #d8ff5520!important;font-weight:900!important}
+.primary:hover{background:#e3ff86!important;transform:translateY(-1px)}
+.filters button.active{background:var(--accent)!important;border-color:var(--accent)!important;color:#171914!important}
+.card,.panel,#setup,#playlistSetup,#artistSetupPanel{background:#202226!important;border:1px solid #3b3d43!important;color:#f2f0e9!important;border-radius:14px!important;box-shadow:var(--shadow)!important}
+section>h2{color:#f2f0e9!important}
+#setup,#playlistSetup,#artistSetupPanel{padding:clamp(20px,4vw,30px)!important}
+.guess input,.playlist,.mp-field{background:#17191d!important;color:#f2f0e9!important;border:1px solid #484a50!important;border-radius:9px!important}
+.guess input:focus,.playlist:focus,.mp-field:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px #d8ff5520!important}
+input::placeholder,textarea::placeholder{color:#898a86!important}
+.suggestions{background:#202226!important;border:1px solid #484a50!important;box-shadow:0 12px 32px #0009!important}
+.suggestion{background:transparent!important;color:#f2f0e9!important;border-color:#36383e!important}
+.suggestion:hover,.suggestion.active{background:#30333a!important}
+.suggestion .artist{color:var(--accent)!important}
+.attempt{background:#292c31!important;border-color:#41434a!important;color:#f2f0e9!important}
+.attempt.empty{background:#1b1d21!important;border-color:#36383e!important;color:#858680!important}
+.duration{color:var(--accent)!important}
+.progress{background:#3a3c42!important}
+.progress div{background:var(--accent)!important}
+.timeline{accent-color:var(--accent)!important}
+.game-status{background:#2b2b24!important;border:1px solid #6b714c!important;color:#f2f0e9!important}
+.result,.info,.muted,.small{color:#aaa9a2!important}
+.answer{color:#f2f0e9!important}
+.playlist-help{background:#292c31!important;border:1px solid #484a50!important;color:#e5e3dc!important}
+.playlist-help strong,.playlist-help a{color:var(--accent)!important}
+.mp-heading{margin:48px auto 30px}
+.mp-heading h1{color:#f2f0e9!important}
+.mp-heading h1 span{color:var(--accent)!important}
+.mp-heading p{color:#aaa9a2!important}
+.mp-entry-card{background:#202226!important;border:1px solid #3b3d43!important;border-radius:14px!important;box-shadow:var(--shadow)!important}
+.mp-create-card{border-color:#737b4d!important}
+.mp-entry-icon{background:#d8ff5518!important;color:var(--accent)!important}
+.mp-entry-icon-alt{background:#a99bff18!important;color:#b7aaff!important}
+.mp-entry-kicker,.mp-entry-card label{color:#aaa9a2!important}
+.mp-entry-card h2{color:#f2f0e9!important}
+.mp-entry-card p{color:#aaa9a2!important}
+.mp-live{background:#1b3025!important;border-color:#386c4c!important;color:#91dfab!important}
+.mp-live i{background:#91dfab!important;box-shadow:0 0 8px #91dfab!important}
+.mp-rank-row,.mp-player{background:#202226!important;border:1px solid #3b3d43!important;color:#f2f0e9!important;box-shadow:0 5px 16px #0003!important}
+.mp-rank-row:first-child{background:#2b2e22!important;border-color:#737b4d!important}
+.mp-rank-name,.mp-rank-score{color:#f2f0e9!important}
+.mp-rank-number{background:#33363b!important;color:#eee!important}
+.mp-rank-row:first-child .mp-rank-number{background:var(--accent)!important;color:#171914!important}
+.mp-rank-sub{background:#393c42!important}
+.mp-rank-fill{background:linear-gradient(90deg,#a99bff,var(--accent))!important}
+#mpChat,#mpRoundBoard{background:#191b1f!important;border-color:#3b3d43!important;color:#eee!important}
+.mp-chat-line{background:#25272c!important;color:#eee!important}
+#mpHostSettings{background:#191b1f!important}
+#mpGame .hero h1{color:var(--accent)!important}
+#mpGame>.panel{background:#202226!important}
+#mpRoundBoard{border:1px solid #3b3d43!important}
+#siteVolumeDock{background:rgba(32,34,38,.97)!important;border:1px solid #484a50!important;box-shadow:0 8px 28px #0008!important}
+#siteVolumeDock label,#siteVolumeValue{color:#f2f0e9!important}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #d8ff55aa!important;outline-offset:3px}
+@media(max-width:700px){
+ .app{padding:18px 16px 70px}
+ #home .hero{margin:55px auto 30px;padding-bottom:25px}
+ #home .hero h1{font-size:clamp(52px,11vw,78px)}
+ #home .hero:after{width:115px;height:40px;right:0;bottom:25px;opacity:.5}
+ #home .cards{grid-template-columns:1fr;gap:9px}
+ #home .cards>.card,#home .cards>.card:nth-child(n){min-height:112px;padding:18px 48px 18px 70px}
+ #home .cards>.card:first-child{grid-column:auto;min-height:130px}
+ #home .cards>.card:before{left:17px;width:36px;height:36px}
+ #home .cards>.card h2{font-size:18px}
+ #home .cards>.card:first-child h2{font-size:21px}
+ #home .cards>.card p{font-size:12px}
+ .mp-entry-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.screen{animation:none!important}}
+</style>
 </head><body><aside id="siteVolumeDock" aria-label="Jačina zvuka"><span class="volume-icon" id="siteVolumeIcon">🔊</span><label for="siteVolume">ZVUK</label><input id="siteVolume" type="range" min="0" max="100" value="35" step="1" aria-label="Jačina zvuka sajta"><output id="siteVolumeValue" for="siteVolume">35%</output></aside><div class="app"><div class="brand"><span class="brand-mark">♫</span> KO TO PEVA<span class="brand-q">?</span><span class="brand-tag">MUZIČKI KVIZ</span></div>
 <section id="home" class="screen active"><div class="hero"><div class="muted">MUZIČKI KVIZ ZA EKIPU I SOLO IGRU</div><h1>Ko to <em>peva?</em></h1><p class="muted">Čuješ pesmu. Prepoznaješ hit. Koliko brzo znaš odgovor?</p></div><div class="cards"><button class="card" onclick="show('setup')">🎧<h2>Brzi kviz</h2><p>Nasumične domaće i strane pesme. Prepoznaj ih za par sekundi.</p></button><button class="card" onclick="show('playlistSetup')">♫<h2>Moja plejlista</h2><p>Igraj uz pesme koje sam izabereš sa Spotify-ja.</p></button><button class="card" onclick="show('artistSetup')">🎤<h2>Jedan izvođač</h2><p>Izaberi omiljenog izvođača i pogodi njegove pesme.</p></button><button class="card" onclick="show('multiSetup')">⚡<h2>Izazovi društvo</h2><p>Napravi sobu i vidi ko najbolje poznaje muziku.</p></button><button class="card" onclick="show('multiSetup');setTimeout(()=>{const m=document.getElementById('mpMode');if(m){m.value='multilista';m.dispatchEvent(new Event('change'));}},0)">♫<h2>Zajednička plejlista</h2><p>Takmičite se uz istu Spotify plejlistu.</p></button></div></section>
 
