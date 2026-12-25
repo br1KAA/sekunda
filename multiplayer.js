@@ -231,7 +231,7 @@
       });
     };
     paint(local);
-    if(q.length>=3)mpSuggestionTimer=setTimeout(async()=>{
+    if(q.length>=3&&mode!=="playlist")mpSuggestionTimer=setTimeout(async()=>{
       try{const found=await search($("mpGuess").value.trim());if(seq!==mpSuggestionSeq)return;paint([...local,...found]);}
       catch(e){console.warn("Multiplayer autocomplete failed",e);}
     },450);
