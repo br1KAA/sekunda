@@ -272,6 +272,25 @@ function mapVideo(item, requestedArtist, requestedTitle){
   }
   return {id:item.videoId,videoId:item.videoId,title:title||raw,artist:{name:artist},youtubeTitle:raw,channelTitle:item.channelTitle||"",searchRank:item.searchRank??12};
 }
+const PUBLIC_INVIDIOUS_BROWSER=[
+  "https://inv.nadeko.net",
+  "https://invidious.nerdvpn.de",
+  "https://yt.chocolatemoo53.com",
+  "https://invidious.tiekoetter.com"
+];
+async function searchBrowserFallback(q,artist,title){
+  const attempts=PUBLIC_INVIDIOUS_BROWSER.map(async base=>{
+    const url=base+"/api/v1/search?"+new URLSearchParams({q:q+" music",type:"video",sort_by:"relevance"});
+    const response=await fetch(url,{headers:{"Accept":"application/json"},signal:AbortSignal.timeout(7000)});
+    if(!response.ok)throw Error(base+" HTTP "+response.status);
+    const data=await response.json();
+    const items=(data||[]).filter(x=>x.type==="video"&&x.videoId&&x.title)
+      .map(x=>({videoId:x.videoId,title:x.title,channelTitle:x.author||"",channelId:x.authorId||""}));
+    if(!items.length)throw Error(base+" nema rezultate");
+    return items.slice(0,25).map((x,index)=>mapVideo({...x,searchRank:index},artist,title));
+  });
+  return Promise.any(attempts);
+}
 async function search(q,artist,title){
   const cacheKey="sekunda_yt_"+norm(q);
   try{
@@ -281,9 +300,18 @@ async function search(q,artist,title){
       return cached.items.map((x,index)=>mapVideo({...x,searchRank:index},artist,title));
     }
   }catch(e){}
-  const r=await fetch("/api/youtube-search?q="+encodeURIComponent(q));
-  if(!r.ok){let msg="YouTube pretraga nije dostupna";try{msg=(await r.json()).error||msg}catch(e){}throw Error(msg)}
-  const j=await r.json();
+  let j;
+  try{
+    const r=await fetch("/api/youtube-search?q="+encodeURIComponent(q));
+    if(!r.ok){let msg="YouTube pretraga nije dostupna";try{msg=(await r.json()).error||msg}catch(e){}throw Error(msg)}
+    j=await r.json();
+  }catch(serverError){
+    console.warn("Server search unavailable; trying browser-side public instances:",serverError);
+    const browserItems=await searchBrowserFallback(q,artist,title);
+    const cachedItems=browserItems.map(x=>({videoId:x.videoId,title:x.youtubeTitle||x.title,channelTitle:x.channelTitle||""}));
+    try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),items:cachedItems}))}catch(e){}
+    return browserItems;
+  }
   try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),items:j.items||[]}))}catch(e){}
   const requested=norm(artist||"");
   const items=(j.items||[]).filter(x=>{
