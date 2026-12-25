@@ -3,7 +3,84 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}.app{max-width:850px;margin:auto;padding:24px 18px 60px}.brand{font-weight:850;letter-spacing:1.5px;font-size:14px;color:#e9e7dc}.brand span{color:var(--accent)}.screen{display:none}.screen.active{display:block}.hero{text-align:center;margin:62px 0 34px}.hero h1{font-size:clamp(46px,8vw,66px);letter-spacing:-4px;line-height:1;margin:10px 0 18px}.muted,.info{color:var(--muted)}.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card,.panel{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:22px;color:var(--text)}.card{text-align:left;min-height:160px;cursor:pointer;transition:border-color .15s,background .15s}.card:hover{border-color:#747c6d;background:#1e221e}.card h2{margin:8px 0}.card p{font-size:13px;color:var(--muted)}button{font:inherit}.back,.secondary,.filters button{background:var(--surface2);border:1px solid var(--line);color:var(--text);padding:10px 15px;border-radius:10px;cursor:pointer}.back{margin:18px 0}.filters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}.filters button{border-radius:22px;padding:8px 14px;color:#c4c8bd}.filters button.active{background:#d9d9ce;color:#20221d;border-color:#d9d9ce}.primary{background:var(--accent);color:var(--accentText);border:1px solid var(--accent);border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;min-height:42px}.primary:hover{background:#e2b873}.info{text-align:center;font-size:13px;margin:13px 0;line-height:1.5}.attempts{display:grid;gap:7px;margin-top:14px}.attempt{padding:10px;text-align:center;background:var(--surface2);border:1px solid transparent;border-radius:9px}.attempt.empty{background:transparent;border-color:var(--line);color:#858b80}.duration{text-align:center;color:var(--muted);margin:12px}.playrow{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0}.guess{display:flex;gap:8px;margin:18px auto;max-width:560px}.guess input,.playlist{width:100%;background:#141714;border:1px solid #41483e;color:var(--text);border-radius:10px;padding:12px 13px;font:inherit;min-width:0}.playlist{min-height:150px;resize:vertical}.result{text-align:center;margin:14px 0;min-height:24px;color:var(--muted)}.answer{font-size:20px;font-weight:750;text-align:center;margin:14px 0 18px}.progress{height:5px;background:#30362f;border-radius:8px;overflow:hidden;margin:14px 0}.progress div{height:100%;background:var(--accent);width:0;transition:width .15s}.timeline{width:min(560px,100%);display:block;margin:10px auto;accent-color:var(--accent)}.small{font-size:12px;color:var(--muted)}.hidden{display:none!important}button:disabled{opacity:.42;cursor:not-allowed}.game-status{border:1px solid var(--line);background:#171b17;border-radius:12px;padding:12px 15px;text-align:center;margin:12px 0 18px}
 .suggest-wrap{position:relative;flex:1;min-width:0}.suggestions{position:absolute;z-index:20;top:calc(100% + 6px);left:0;right:0;background:#1c211c;border:1px solid #485044;border-radius:10px;box-shadow:0 12px 30px #0008;overflow:hidden;max-height:260px;overflow-y:auto}.suggestion{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:11px 13px;background:transparent;border:0;border-bottom:1px solid #343a32;color:var(--text);cursor:pointer;white-space:nowrap}.suggestion:last-child{border-bottom:0}.suggestion:hover,.suggestion.active{background:#2a3128}.suggestion .artist{color:#c4c8bd;font-weight:650}.suggestion .sep{color:#858b80}.suggestion .track{color:#f1f0e9}.guess{align-items:flex-start}
 @media(max-width:600px){.cards{grid-template-columns:1fr}.hero{margin-top:38px}.guess{flex-direction:column}.guess .primary{width:100%}}
-.yt-player-wrap{position:fixed;left:-10000px;top:0;width:320px;height:180px;overflow:hidden;pointer-events:none}\n</style></head><body><div class="app"><div class="brand">SEKUNDA<span>.</span></div>
+.yt-player-wrap{position:fixed;left:-10000px;top:0;width:320px;height:180px;overflow:hidden;pointer-events:none}\n
+/* SEKUNDA design refresh */
+:root{
+ --bg:#090c10;--surface:#111821;--surface2:#17212c;--line:#263443;
+ --text:#f4f7fb;--muted:#9ba9b8;--accent:#b7f36b;--accentText:#10170a;
+ --success:#78e0ad;--danger:#ff8e8e;--shadow:0 24px 70px #0007;
+}
+body{
+ background:radial-gradient(ellipse at 50% -18%,#1d3442 0,transparent 48%),var(--bg);
+ color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+ letter-spacing:-.01em;min-height:100vh;
+}
+.app{max-width:1040px;padding:28px 24px 80px}
+.brand{display:inline-flex;align-items:center;gap:3px;font-size:13px;font-weight:900;letter-spacing:2.2px;color:#f7fbff}
+.brand span{color:var(--accent)}
+.screen{animation:screenIn .28s ease both}
+@keyframes screenIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.hero{margin:clamp(64px,12vh,126px) 0 54px;position:relative}
+.hero:before{content:"";display:block;width:54px;height:4px;border-radius:8px;background:var(--accent);margin:0 auto 24px}
+.hero>.muted{font-size:11px;font-weight:800;letter-spacing:3px;color:var(--accent)}
+.hero h1{font-size:clamp(58px,11vw,104px);letter-spacing:-.085em;font-weight:950;line-height:.95;margin:18px 0 22px}
+.hero p{font-size:17px;max-width:420px;margin:0 auto;color:#b4c0cc}
+.cards{gap:18px;max-width:800px;margin:auto}
+.card,.panel{background:linear-gradient(145deg,#17232d,#101720);border:1px solid #2a3947;border-radius:22px;padding:28px;color:var(--text);box-shadow:0 10px 32px #0002}
+.card{text-align:left;min-height:190px;position:relative;overflow:hidden;transition:transform .2s,border-color .2s,background .2s;isolation:isolate}
+.card:after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;right:-60px;top:-78px;background:radial-gradient(circle,#b7f36b25,transparent 68%);z-index:-1}
+.card:hover{transform:translateY(-4px);border-color:#8fbf61;background:linear-gradient(145deg,#1c2b34,#121a22)}
+.card h2{font-size:24px;letter-spacing:-.04em;margin:18px 0 7px}
+.card p{font-size:14px;color:var(--muted);margin:0;max-width:290px}
+.card:first-child{border-color:#5e784c}
+.card:first-child h2:after,.card:nth-child(2) h2:after{content:" ↗";color:var(--accent);font-size:17px}
+section>h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.055em;margin:24px 0}
+.back,.secondary,.filters button{background:#17212b;border:1px solid #2b3a48;color:#dce5ed;padding:11px 16px;border-radius:12px;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.back{margin:22px 0 26px}
+.back:hover,.secondary:hover,.filters button:hover{background:#202d38;border-color:#526579}
+.filters{gap:9px;margin:16px 0}
+.filters button{border-radius:999px;padding:10px 17px;font-size:14px}
+.filters button.active{background:var(--accent);color:var(--accentText);border-color:var(--accent);font-weight:800}
+.primary{background:var(--accent);color:var(--accentText);border:1px solid var(--accent);border-radius:13px;padding:13px 20px;font-weight:850;min-height:48px;box-shadow:0 7px 22px #b7f36b1c;transition:transform .15s,filter .15s,box-shadow .15s}
+.primary:hover{background:#c8ff7c;transform:translateY(-1px);box-shadow:0 10px 28px #b7f36b2b}
+.primary:active,.secondary:active,.back:active{transform:translateY(1px)}
+.info{font-size:13px;color:var(--muted);margin:14px 0}
+#setup,#playlistSetup{max-width:760px;margin:20px auto 0;padding:28px;border:1px solid #243342;border-radius:24px;background:linear-gradient(145deg,#111a23ed,#0d131aed);box-shadow:var(--shadow)}
+#setup .info,#playlistSetup .info{text-align:left}
+#loadClassic,#loadPlaylist{width:100%;margin-top:12px}
+.guess{max-width:760px;margin:24px auto;align-items:stretch}
+.guess input,.playlist{background:#111a23;border:1px solid #354555;border-radius:14px;padding:15px 17px;min-height:52px;outline:none}
+.guess input:focus,.playlist:focus{border-color:var(--accent);box-shadow:0 0 0 3px #b7f36b24}
+.guess .primary{min-width:112px}
+.suggestions{background:#111a23;border:1px solid #3b4b5a;border-radius:14px;box-shadow:var(--shadow);max-height:300px}
+.suggestion{padding:13px 15px;border-color:#273541;white-space:normal;line-height:1.35}
+.suggestion:hover,.suggestion.active{background:#1d2b35}
+.suggestion .artist{color:var(--accent)}
+.attempts{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:24px 0}
+.attempt{padding:13px 8px;background:#19232c;border:1px solid #263542;border-radius:12px;font-size:13px;font-weight:700}
+.attempt.empty{background:#10171e;border-color:#263542;color:#748494}
+.progress{height:7px;background:#1e2a34;border-radius:99px;margin:20px 0}
+.progress div{background:var(--accent);border-radius:99px}
+.playrow{gap:12px;margin:22px 0}
+#game>h2{text-align:center;font-size:clamp(28px,5vw,42px);letter-spacing:-.06em;margin:32px 0 10px}
+.duration{font-size:14px;font-weight:700;color:var(--accent)}
+.game-status{background:#14231c;border:1px solid #315b43;border-radius:14px}
+.result{font-size:14px;min-height:28px}
+.answer{font-size:clamp(21px,4vw,30px);letter-spacing:-.04em}
+.timeline{accent-color:var(--accent)}
+.playlist{min-height:190px;line-height:1.7}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #b7f36b88;outline-offset:3px}
+button:disabled{opacity:.45;transform:none;box-shadow:none}
+@media(max-width:700px){
+ .app{padding:18px 15px 54px}.hero{margin:64px 0 38px}.cards{grid-template-columns:1fr}.card{min-height:150px;padding:24px}
+ #setup,#playlistSetup{padding:20px 16px;border-radius:19px}
+ .attempts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .attempt:last-child{grid-column:1/-1}
+ .guess{gap:10px}.guess .primary{width:auto;min-width:105px}
+}
+@media(max-width:420px){.guess{flex-direction:column}.guess .primary{width:100%}.filters button{padding:9px 13px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style></head><body><div class="app"><div class="brand">SEKUNDA<span>.</span></div>
 <section id="home" class="screen active"><div class="hero"><div class="muted">KOLIKO TI JE DOVOLJNO?</div><h1>SEKUNDA.</h1><p class="muted">Prepoznaj pesmu za što kraće vreme.</p></div><div class="cards"><button class="card" onclick="show('setup')">🎧<h2>Sekunda</h2><p>Nasumične domaće i strane pesme.</p></button><button class="card" onclick="show('playlistSetup')">♫<h2>Spotify Sekunda</h2><p>Nasumično iz tvoje plejliste.</p></button></div></section>
 <section id="setup" class="screen"><button class="back" onclick="show('home')">← Nazad</button><h2>Izaberi muziku</h2><div class="filters" id="regions"><button class="active" data-r="domestic">Domaća</button><button data-r="foreign">Strana</button></div><div class="filters" id="genres"></div><p class="info">Pesme se pronalaze na YouTube-u.</p><button class="primary" id="loadClassic">Učitaj pesme i igraj</button><div class="info" id="classicStatus"></div></section>
 <section id="playlistSetup" class="screen"><button class="back" onclick="show('home')">← Nazad</button><h2>Spotify Sekunda</h2><p class="muted">Nalepi pesme iz plejliste, jednu po redu: Izvođač — Pesma.</p><textarea id="playlist" class="playlist" placeholder="Dino Merlin — Kad si rekla da me voliš&#10;The Weeknd — Blinding Lights"></textarea><p class="small">Pesme sa spiska pronalazimo na YouTube-u. Za najbolji rezultat koristi format: Izvođač — Pesma.</p><button class="primary" id="loadPlaylist">Učitaj plejlistu</button><div class="info" id="playlistStatus"></div></section>
@@ -133,8 +210,8 @@ function rankPlaylistResult(items,artist,title){
     const titleHits=titleTokens.filter(token=>videoTitle.includes(token)).length;
     const artistCoverage=artistTokens.length?artistHits/artistTokens.length:1;
     const titleCoverage=titleTokens.length?titleHits/titleTokens.length:1;
-    // Reject unrelated videos instead of assigning the requested song name to them.
-    if(artistCoverage<0.75||titleCoverage<0.8)return -1;
+    // Every meaningful title word must appear in the actual YouTube title.
+    if(!titleTokens.length||titleCoverage!==1||artistCoverage<0.8)return -1;
     return titleCoverage*10+artistCoverage*6+(videoTitle.includes(norm(title))?8:0)+(channel.includes(norm(artist))?2:0);
   };
   return [...items].map(x=>({item:x,score:score(x)})).filter(x=>x.score>=0).sort((a,b)=>b.score-a.score)[0]?.item||null;
@@ -316,7 +393,7 @@ function check(){
   if(won)return;hideSuggestions();
   let g=norm($("guess").value),t=norm(song.title),a=norm(song.artist.name);
   if(!g)return;
-  if(g===t||g===a||t.includes(g)||a.includes(g)||norm(song.artist.name+" "+song.title).includes(g)){
+  if(g===t||g===norm(song.artist.name+" "+song.title)){
     won=true;recordRound(step<=1?"early":"late");stop();$("feedback").textContent="Tačno!";
     $("answer").textContent=song.artist.name+" — "+song.title;
     $("correctBox").classList.remove("hidden");
