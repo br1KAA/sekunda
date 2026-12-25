@@ -143,7 +143,7 @@ button:disabled{opacity:.45;transform:none;box-shadow:none}
 #siteVolumeValue{font-size:11px;font-weight:850;color:#fff;font-variant-numeric:tabular-nums}
 @media(max-width:600px){#siteVolumeDock{right:7px;width:40px;padding:10px 5px}#siteVolume{height:94px}}
 </style></head><body><aside id="siteVolumeDock" aria-label="Jačina zvuka"><span class="volume-icon" id="siteVolumeIcon">🔊</span><label for="siteVolume">ZVUK</label><input id="siteVolume" type="range" min="0" max="100" value="35" step="1" aria-label="Jačina zvuka sajta"><output id="siteVolumeValue" for="siteVolume">35%</output></aside><div class="app"><div class="brand">SEKUNDA<span>.</span></div>
-<section id="home" class="screen active"><div class="hero"><div class="muted">KOLIKO TI JE DOVOLJNO?</div><h1>SEKUNDA.</h1><p class="muted">Koliko ti je sekundi dovoljno da prepoznaš hit?</p></div><div class="cards"><button class="card" onclick="show('setup')">🎧<h2>Sekunda</h2><p>Nasumične domaće i strane pesme.</p></button><button class="card" onclick="show('playlistSetup')">♫<h2>Spotify Sekunda</h2><p>Nasumično iz tvoje plejliste.</p></button><button class="card" onclick="show('multiSetup')">⚡<h2>Multiplayer</h2><p>Takmiči se sa prijateljima.</p></button><button class="card" onclick="show('multiSetup');setTimeout(()=>{const m=document.getElementById('mpMode');if(m){m.value='multilista';m.dispatchEvent(new Event('change'));}},0)">♫<h2>Multilista</h2><p>Spotify Sekunda, ali sa ekipom i zajedničkim leaderboardom.</p></button></div></section>
+<section id="home" class="screen active"><div class="hero"><div class="muted">KOLIKO TI JE DOVOLJNO?</div><h1>SEKUNDA.</h1><p class="muted">Koliko ti je sekundi dovoljno da prepoznaš hit?</p></div><div class="cards"><button class="card" onclick="show('setup')">🎧<h2>Sekunda</h2><p>Nasumične domaće i strane pesme.</p></button><button class="card" onclick="show('playlistSetup')">♫<h2>Spotify Sekunda</h2><p>Nasumično iz tvoje plejliste.</p></button><button class="card" onclick="show('artistSetup')">🎤<h2>Artist Run</h2><p>Samo jedan izvođač. Prepoznaj njegove pesme za 0,2 do 15 sekundi.</p></button><button class="card" onclick="show('multiSetup')">⚡<h2>Multiplayer</h2><p>Takmiči se sa prijateljima.</p></button><button class="card" onclick="show('multiSetup');setTimeout(()=>{const m=document.getElementById('mpMode');if(m){m.value='multilista';m.dispatchEvent(new Event('change'));}},0)">♫<h2>Multilista</h2><p>Spotify Sekunda, ali sa ekipom i zajedničkim leaderboardom.</p></button></div></section>
 
 <section id="multiSetup" class="screen mp-screen">
   <button class="back" onclick="show('home')">← Nazad</button>
@@ -171,6 +171,7 @@ button:disabled{opacity:.45;transform:none;box-shadow:none}
 <div class="panel"><h3>Lobby chat</h3><div id="mpChat" style="height:180px;overflow:auto"></div><div class="playrow"><input id="mpMessage" class="playlist" maxlength="300" placeholder="Napiši poruku"><button class="secondary" id="mpSend">Pošalji</button></div></div></div></section>
 <section id="mpGame" class="screen"><button class="back" id="mpGameLeave">← Nazad u lobby</button><div class="hero"><div class="muted" id="mpRoundLabel">RUNDA 1 / 10</div><h1 id="mpCountdown">3</h1><p id="mpGameStatus">Priprema pesme…</p></div><div class="panel" style="max-width:650px;margin:auto"><div class="progress"><div id="mpTimeBar"></div></div><div class="playrow"><button class="primary" id="mpPlayAudio" aria-pressed="false">▶ Pusti pesmu</button></div><div class="guess mp-guess-row"><div class="suggest-wrap"><input id="mpGuess" placeholder="Izvođač ili naziv pesme…" maxlength="120" autocomplete="off" aria-label="Pogodi pesmu"><div id="mpSuggestions" class="suggestions hidden"></div></div><button class="primary" id="mpSubmitGuess">POGODI</button><button class="secondary" id="mpSkip">PRESKOČI</button></div><div class="result" id="mpFeedback"></div><div id="mpReveal" class="answer hidden"></div><div id="mpRoundBoard" class="info"></div><div class="playrow"><button class="primary hidden" id="mpNextRound">Sledeća runda →</button></div></div></section><section id="mpPodium" class="screen"><div class="hero"><div class="muted">KRAJ PARTIJE</div><h1>GG!</h1></div><div id="mpWinners" class="cards"></div><div class="playrow"><button class="primary" id="mpPodiumAgain">PLAY AGAIN</button><button class="secondary" id="mpPodiumLobby">Lobby</button></div></section>
 <section id="setup" class="screen"><button class="back" onclick="show('home')">← Nazad</button><h2>Izaberi muziku</h2><div class="filters" id="regions"><button class="active" data-r="domestic">Domaća</button><button data-r="foreign">Strana</button></div><div class="filters" id="genres"></div><p class="info">Pesme se pronalaze na YouTube-u.</p><button class="primary" id="loadClassic">Učitaj pesme i igraj</button><div class="info" id="classicStatus"></div></section>
+<section id="artistSetup" class="screen"><button class="back" onclick="show('home')">← Nazad</button><h2>Artist Run</h2><p class="muted">Izaberi izvođača i pogodi njegove pesme. Ista pravila kao u Sekundi — 0,2, 0,5, 2, 7 i 15 sekundi.</p><div id="artistSetupPanel" class="panel"><label for="artistName" class="small">IME IZVOĐAČA</label><input id="artistName" class="playlist" style="min-height:52px;height:52px;resize:none" placeholder="Npr. Grše" autocomplete="off"><button class="primary" id="loadArtist" style="width:100%;margin-top:12px">Učitaj pesme i igraj</button><div class="info" id="artistStatus"></div></div></section>
 <section id="playlistSetup" class="screen"><button class="back" onclick="show('home')">← Nazad</button><h2>Spotify Sekunda</h2><p class="muted">Ubaci listu pesama sa Spotify plejliste i igraj samo sa svojim izborom.</p><div class="playlist-help"><strong>Kako da izvučeš pesme iz Spotify plejliste</strong><ol><li>Kopiraj link svoje Spotify playliste.</li><li>Otvori <a href="https://www.chosic.com/spotify-playlist-exporter/" target="_blank" rel="noopener">Chosic Spotify Playlist Exporter</a> i nalepi link.</li><li>Izaberi format <b>TXT</b> i pokreni export.</li><li>Kopiraj tekst sa spiskom pesama i nalepi ga u polje ispod.</li></ol><span class="small">Najbolje radi kada je svaka pesma u formatu: Izvođač — Naziv pesme.</span></div><textarea id="playlist" class="playlist" placeholder="Dino Merlin — Kad si rekla da me voliš&#10;The Weeknd — Blinding Lights"></textarea><p class="small">Pesme se traže na YouTube-u; za svaku stavku treba internet pretraga.</p><button class="primary" id="loadPlaylist">Učitaj plejlistu</button><div class="info" id="playlistStatus"></div></section>
 <section id="game" class="screen"><button class="back" onclick="show('home')">← Izlaz</button><div class="info" id="mode"></div><div id="statusTop" class="game-status hidden"></div><h2 style="text-align:center">Koja je ovo pesma?</h2><div class="duration" id="attemptLabel"></div><div class="progress"><div id="bar"></div></div><div class="playrow"><button class="primary" id="play">▶ Pusti isečak</button><button class="secondary" id="skip">Preskoči</button></div><div class="attempts" id="attempts"></div><div class="guess"><div class="suggest-wrap"><input id="guess" autocomplete="off" placeholder="Unesi naziv pesme ili izvođača"><div id="suggestions" class="suggestions hidden"></div></div><button class="primary" id="submit">Pogodi</button></div><div class="result" id="feedback"></div>
 <div id="correctBox" class="hidden"><div class="answer" id="answer"></div><p class="info">Preslušaj dostupni preview do 30 sekundi i pomeraj traku.</p><div class="playrow"><button class="primary" id="replay">▶ Pusti pesmu</button><button class="secondary" id="pauseReplay">Pauziraj</button></div><input class="timeline" id="timeline" type="range" min="0" max="30" step=".1" value="0"><div class="info"><span id="now">0:00</span> / <span id="total">0:30</span></div><div class="playrow"><button class="secondary" id="next">Sledeća pesma →</button></div></div>
@@ -425,6 +426,30 @@ async function loadClassic({multiplayer=false}={}){
   }
   $("mode").textContent="SEKUNDA";round();
 }
+async function loadArtist(){
+  const artist=$("artistName").value.trim();
+  if(!artist){$("artistStatus").textContent="Unesi ime izvođača.";return}
+  $("loadArtist").disabled=true;pool=[];used.clear();
+  $("artistStatus").textContent="Tražim pesme izvođača "+artist+"…";
+  try{
+    const found=await Promise.race([
+      search(artist+" official songs",artist,""),
+      new Promise((_,reject)=>setTimeout(()=>reject(new Error("Pretraga je istekla. Pokušaj ponovo.")),20000))
+    ]);
+    const wanted=norm(artist);
+    pool=[...new Map(found.filter(x=>{
+      const channel=norm(x.channelTitle||"");
+      return channel===wanted||channel.startsWith(wanted+" ")||channel.startsWith(wanted+" topic");
+    }).map(x=>[x.videoId,x])).values()];
+    if(!pool.length)throw new Error("Nisam našao snimke sa pouzdanog kanala izvođača. Probaj puno ime ili drugačiji zapis.");
+    mode="artist";difficulty=0;roundHistory=[];
+    $("mode").textContent="ARTIST RUN · "+artist.toUpperCase();
+    $("artistStatus").textContent="Učitano "+pool.length+" pesama izvođača "+artist+".";
+    round();
+  }catch(e){
+    $("artistStatus").textContent=e?.message||"Pretraga nije uspela. Pokušaj ponovo.";
+  }finally{$("loadArtist").disabled=false}
+}
 async function loadPlaylist(){
   pool=[];used.clear();
   let lines=$("playlist").value.split(/\\n/).map(x=>x.trim()).filter(Boolean).slice(0,30);
@@ -458,7 +483,7 @@ $("genres").innerHTML=Object.keys(domestic).map(g=>'<button data-g="'+g+'" class
 $("genres").querySelectorAll("button").forEach(b=>b.onclick=()=>{
   genre=b.dataset.g;$("genres").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
 });
-$("loadClassic").onclick=loadClassic;$("loadPlaylist").onclick=loadPlaylist;
+$("loadClassic").onclick=loadClassic;$("loadPlaylist").onclick=loadPlaylist;$("loadArtist").onclick=loadArtist;$("artistName").onkeydown=e=>{if(e.key==="Enter")loadArtist()};
 
 function round(){
   stop();won=false;step=0;
