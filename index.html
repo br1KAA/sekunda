@@ -273,9 +273,18 @@ function mapVideo(item, requestedArtist, requestedTitle){
   return {id:item.videoId,videoId:item.videoId,title:title||raw,artist:{name:artist},youtubeTitle:raw,channelTitle:item.channelTitle||"",searchRank:item.searchRank??12};
 }
 async function search(q,artist,title){
+  const cacheKey="sekunda_yt_"+norm(q);
+  try{
+    const cached=JSON.parse(localStorage.getItem(cacheKey)||"null");
+    if(cached&&Date.now()-cached.savedAt<7*24*60*60*1000&&Array.isArray(cached.items)){
+      const requested=norm(artist||"");
+      return cached.items.map((x,index)=>mapVideo({...x,searchRank:index},artist,title));
+    }
+  }catch(e){}
   const r=await fetch("/api/youtube-search?q="+encodeURIComponent(q));
   if(!r.ok){let msg="YouTube pretraga nije dostupna";try{msg=(await r.json()).error||msg}catch(e){}throw Error(msg)}
   const j=await r.json();
+  try{localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),items:j.items||[]}))}catch(e){}
   const requested=norm(artist||"");
   const items=(j.items||[]).filter(x=>{
     const channel=norm(x.channelTitle||"");
@@ -311,8 +320,8 @@ async function loadClassic(){
   const starters=[
     ...(region!=="foreign"?(starterSongs.domestic[genre]||starterSongs.domestic["Hitovi"]):[]),
     ...(region!=="domestic"?(starterSongs.foreign[genre]||starterSongs.foreign["Hitovi"]):[])
-  ].sort(()=>Math.random()-.5).slice(0,4);
-  artists=[...artists].sort(()=>Math.random()-.5).slice(0,4);
+  ].sort(()=>Math.random()-.5).slice(0,6);
+  artists=[...artists].sort(()=>Math.random()-.5).slice(0,2);
   let searchError="",done=0,total=starters.length+artists.length;
   for(const [artist,title] of starters){
     try{
