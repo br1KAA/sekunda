@@ -3,7 +3,7 @@
   const KEY = "sb_publishable_3dkNrSZl46Fp-_HnwhIFvw_QcDKO212";
   const db = window.supabase.createClient(URL, KEY);
   const $ = id => document.getElementById(id);
-  let user, room, channel, players = [], host = false, currentRound = null, roundTimer = null, roundClock = null, roundNo = 0, mpSkipped = false, mpSuggestionTimer = null, mpSuggestionSeq = 0, mpAudioPlaying = false;
+  let user, room, channel, players = [], host = false, currentRound = null, roundTimer = null, roundClock = null, roundNo = 0, mpSkipped = false, mpSuggestionTimer = null, mpSuggestionSeq = 0, mpAudioPlaying = false, mpSkipAdvancingRound = null;
   const safe = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
   const status = s => { if ($("mpStatus")) $("mpStatus").textContent = s; };
   async function auth() {
@@ -65,7 +65,12 @@
       })
        .on("postgres_changes",{event:"INSERT",schema:"public",table:"sekunda_rounds",filter:"room_id=eq."+r.id},payload => { openRound(payload.new.id); })
       .on("postgres_changes",{event:"INSERT",schema:"public",table:"sekunda_chat",filter:"room_id=eq."+r.id},payload => {
-        $("mpChat").insertAdjacentHTML("beforeend",'<div class="mp-chat-line"><b>'+safe(payload.new.nickname)+'</b> '+safe(payload.new.body)+'</div>');
+        const body=String(payload.new.body||"");
+        if(body.startsWith("__sekunda_skip__:")){
+          checkAllSkipped(body.slice("__sekunda_skip__:".length));
+          return;
+        }
+        $("mpChat").insertAdjacentHTML("beforeend",'<div class="mp-chat-line"><b>'+safe(payload.new.nickname)+'</b> '+safe(body)+'</div>');
         $("mpChat").scrollTop=$("mpChat").scrollHeight;
       }).subscribe();
     if(room.status==="playing" && room.game_state?.round_id) await openRound(room.game_state.round_id);
@@ -96,7 +101,7 @@
   }
   async function loadChat() {
     const {data}=await db.from("sekunda_chat").select("*").eq("room_id",room.id).order("created_at").limit(60);
-    $("mpChat").innerHTML=(data||[]).map(m=>'<div class="mp-chat-line"><b>'+safe(m.nickname)+'</b> '+safe(m.body)+'</div>').join("");
+    $("mpChat").innerHTML=(data||[]).filter(m=>!String(m.body||"").startsWith("__sekunda_skip__:")).map(m=>'<div class="mp-chat-line"><b>'+safe(m.nickname)+'</b> '+safe(m.body)+'</div>').join("");
   }
   async function send() {
     const body=$("mpMessage").value.trim(), p=me(); if(!body||!p)return;
@@ -140,7 +145,7 @@
     if(currentRound?.id===id)return;
     const {data,error}=await db.from("sekunda_rounds").select("*").eq("id",id).single();
     if(error||!data)return;
-    currentRound=data;roundNo=data.round_no;mpSkipped=false;
+    currentRound=data;roundNo=data.round_no;mpSkipped=false;mpSkipAdvancingRound=null;
     clearTimeout(roundTimer);clearInterval(roundClock);
     $("mpRoundLabel").textContent="RUNDA "+roundNo+" / 10";
     $("mpCountdown").textContent="3";$("mpGameStatus").textContent="Spremi se…";
@@ -208,13 +213,36 @@
   function toggleMpAudio(){
     try{if(!playerReady||!player)return;if(mpAudioPlaying){player.pauseVideo();setMpAudio(false);}else{player.playVideo();setMpAudio(true);}}catch(e){$("mpGameStatus").textContent="Ne mogu da promenim reprodukciju.";}
   }
-  function skipRound(){
+  async function checkAllSkipped(roundId){
+    if(!host||!room||!currentRound||currentRound.id!==roundId||mpSkipAdvancingRound===roundId)return;
+    const marker="__sekunda_skip__:"+roundId;
+    const {data,error}=await db.from("sekunda_chat").select("user_id").eq("room_id",room.id).eq("body",marker);
+    if(error){console.warn("Skip sync failed:",error);return;}
+    const skipped=new Set((data||[]).map(x=>x.user_id));
+    if(skipped.size<players.length||!players.length)return;
+    mpSkipAdvancingRound=roundId;
+    $("mpGameStatus").textContent="Svi su preskočili. Sledeća pesma…";
+    clearTimeout(roundTimer);clearInterval(roundClock);
+    try{if(playerReady&&player)player.pauseVideo()}catch(e){}
+    setMpAudio(false);
+    await nextRound();
+  }
+  async function skipRound(){
     if(!currentRound||mpSkipped||$("mpGuess").disabled)return;
     mpSkipped=true;hideMpSuggestions();
     $("mpGuess").disabled=true;$("mpSubmitGuess").disabled=true;$("mpSkip").disabled=true;
-    $("mpFeedback").textContent="Preskočio si ovu rundu. Čekaš sledeću pesmu.";
+    $("mpFeedback").textContent="Preskočio si. Čekamo ostale igrače…";
     try{if(playerReady&&player)player.pauseVideo()}catch(e){}
     setMpAudio(false);
+    const marker="__sekunda_skip__:"+currentRound.id;
+    const p=me();
+    if(!p){$("mpFeedback").textContent="Ne mogu da potvrdim preskakanje — igrač nije pronađen.";return;}
+    const {error}=await db.from("sekunda_chat").insert({room_id:room.id,user_id:user.id,nickname:p.nickname,body:marker});
+    if(error){$("mpFeedback").textContent="Preskakanje nije registrovano: "+error.message;$("mpSkip").disabled=false;mpSkipped=false;return;}
+    const {data}=await db.from("sekunda_chat").select("user_id").eq("room_id",room.id).eq("body",marker);
+    const count=new Set((data||[]).map(x=>x.user_id)).size;
+    $("mpFeedback").textContent="Preskočio si. "+count+"/"+players.length+" igrača preskočilo.";
+    await checkAllSkipped(currentRound.id);
   }
   async function submitGuess() {
     const guess=$("mpGuess").value.trim();if(!guess||!currentRound||mpSkipped)return;hideMpSuggestions();
