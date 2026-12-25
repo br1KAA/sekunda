@@ -31,7 +31,7 @@ async function searchDuckDuckGo(q) {
   if (!response.ok) throw new Error("DuckDuckGo returned HTTP " + response.status);
   const html = await response.text();
   const items = [];
-  const anchors = html.matchAll(/<a[^>]+class="result__a"[^>]+href="([^"]+)"[^>]*>([\\s\\S]*?)<\\/a>/gi);
+  const anchors = html.matchAll(/<a[^>]+class="result__a"[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi);
   for (const match of anchors) {
     let href = decodeHtml(match[1]);
     try {
@@ -40,7 +40,7 @@ async function searchDuckDuckGo(q) {
       if (redirected) href = decodeURIComponent(redirected);
     } catch {}
     const videoId = youtubeIdFromUrl(href);
-    const title = decodeHtml(match[2].replace(/<[^>]+>/g, "").replace(/<\\/?b>/g, "")).replace(/\\s+/g, " ").trim();
+    const title = decodeHtml(match[2].replace(/<[^>]+>/g, "").replace(/<\/?b>/g, "")).replace(/\s+/g, " ").trim();
     if (videoId && title) items.push({ videoId, title, channelTitle: "" });
   }
   const normalized = normalizeItems(items);
