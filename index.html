@@ -535,15 +535,26 @@ async function loadArtist(){
     ]);
     const wanted=norm(artist);
     const artistWords=wanted.split(" ").filter(word=>word.length>1);
-    const matchesArtist=x=>{
+    const unwanted=/\b(live|concert|koncert|cover|karaoke|tribute|reaction|interview|podcast|instrumental|remix|sped up|slowed|nightcore)\b/i;
+    const scoreArtist=x=>{
       const title=norm(x.youtubeTitle||x.title||"");
       const channel=norm(x.channelTitle||"");
       const combined=channel+" "+title;
-      return combined.includes(wanted) ||
-        (artistWords.length>1 && artistWords.every(word=>combined.includes(word)));
+      if(unwanted.test(x.youtubeTitle||x.title||""))return -1;
+      if(combined.includes(wanted))return 10;
+      if(artistWords.length>1&&artistWords.every(word=>combined.includes(word)))return 8;
+      if(channel && artistWords.some(word=>channel.includes(word)))return 6;
+      // Search was made with the exact artist name; some YouTube result sources
+      // omit channel metadata and return only the song title. Keep top relevance hits.
+      if(!channel)return 3;
+      return 0;
     };
-    pool=[...new Map(found.filter(matchesArtist).map(x=>[x.videoId,x])).values()];
-    if(!pool.length)throw new Error("Nisam našao snimke sa pouzdanog kanala izvođača. Probaj puno ime ili drugačiji zapis.");
+    pool=[...new Map(found.map((x,i)=>({...x,_artistScore:scoreArtist(x),_rank:i}))
+      .filter(x=>x._artistScore>0)
+      .sort((a,b)=>b._artistScore-a._artistScore||a._rank-b._rank)
+      .slice(0,20)
+      .map(x=>[x.videoId,{...x,artist:{name:artist}}])).values()];
+    if(!pool.length)throw new Error("YouTube trenutno nije vratio upotrebljive pesme za ovog izvođača. Pokušaj ponovo.");
     mode="artist";difficulty=0;roundHistory=[];
     $("mode").textContent="ARTIST RUN · "+artist.toUpperCase();
     $("artistStatus").textContent="Učitano "+pool.length+" pesama izvođača "+artist+".";
