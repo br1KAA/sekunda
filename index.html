@@ -27,6 +27,23 @@ const foreign={
 "Rok":["Queen","The Beatles","Nirvana","AC/DC","Linkin Park","Coldplay","Bon Jovi","Metallica","Guns N' Roses","Red Hot Chili Peppers","Foo Fighters","The Rolling Stones","The Killers","Green Day","Oasis","The Cranberries","Muse","Arctic Monkeys","Radiohead","Imagine Dragons","U2","Pink Floyd"],
 "Rep/trep":["Eminem","Drake","Kendrick Lamar","Kanye West","Travis Scott","50 Cent","Snoop Dogg","Dr. Dre","Jay-Z","Nas","J. Cole","21 Savage","Future","Lil Wayne","Nicki Minaj","Cardi B","Post Malone","Tyler The Creator","Central Cee","Doja Cat"]
 };
+const starterSongs={
+  domestic:{
+    "Hitovi":[["Dino Merlin","Kad si rekla da me voliš"],["Toše Proeski","Čija si"],["Ceca","Kukavica"],["Željko Joksimović","Lane moje"],["Aleksandra Prijović","Dam dam dam"],["Saša Matić","Anđeo čuvar"]],
+    "Narodna":[["Šaban Šaulić","Dođi da ostarimo zajedno"],["Toma Zdravković","Danka"],["Halid Bešlić","Miljacka"],["Miroslav Ilić","Pozdravi je pozdravi"],["Sinan Sakić","Ej od kad sam se rodio"],["Saša Matić","Kralj izgubljenih stvari"]],
+    "Starogradske":[["Zvonko Bogdan","Fijaker stari"],["Predrag Gojković Cune","Kafu mi draga ispeci"],["Tozovac","Oči jedne žene"],["Zvonko Bogdan","Govori se da me varaš"]],
+    "Pop-folk":[["Ceca","Beograd"],["Lepa Brena","Jugoslovenka"],["Aca Lukas","Lična karta"],["Dragana Mirković","Luče moje"],["Saša Matić","Nađi novu ljubav"],["Tea Tairović","Hajde"]],
+    "Pop":[["Željko Joksimović","Nije ljubav stvar"],["Marija Šerifović","Molitva"],["Toše Proeski","Igra bez granica"],["Sergej Ćetković","Pogledi u tami"],["Dino Merlin","Deset mlađa"]],
+    "Rok":[["Bijelo Dugme","Đurđevdan"],["Riblja Čorba","Pogledaj dom svoj anđele"],["Bajaga","Moji drugovi"],["Parni Valjak","Jesen u meni"],["Crvena Jabuka","Tugo nesrećo"]],
+    "Rep/trep":[["Beogradski Sindikat","Sistem te laže"],["Edo Maajka","Prikaze"],["Rasta","Kavali"],["Jala Brat","Klinka"],["Devito","Uh"]]
+  },
+  foreign:{
+    "Hitovi":[["The Weeknd","Blinding Lights"],["Eminem","Lose Yourself"],["Rihanna","Diamonds"],["Bruno Mars","Just the Way You Are"],["Adele","Rolling in the Deep"],["Queen","Another One Bites the Dust"]],
+    "Pop":[["Taylor Swift","Shake It Off"],["Dua Lipa","Levitating"],["Lady Gaga","Bad Romance"],["Rihanna","Umbrella"],["Adele","Someone Like You"]],
+    "Rok":[["Queen","Bohemian Rhapsody"],["Nirvana","Smells Like Teen Spirit"],["AC/DC","Back In Black"],["Linkin Park","In the End"],["Bon Jovi","It's My Life"]],
+    "Rep/trep":[["Eminem","Without Me"],["50 Cent","In Da Club"],["Drake","God's Plan"],["Kendrick Lamar","HUMBLE."],["Snoop Dogg","Drop It Like It's Hot"]]
+  }
+};
 let region="mix",genre="Hitovi",pool=[],used=new Set(),song=null,step=0,mode="classic",won=false,timer=null,progressTimer=null,player=null,playerReady=false;
 let difficulty=0,roundHistory=[]; // Hidden adaptive difficulty: 0 = most recognizable, 4 = deeper cuts.
 let cueReady=false,songStartSeconds=0;
@@ -116,14 +133,25 @@ async function loadClassic(){
   let artists=[];
   if(region!=="foreign")artists.push(...(domestic[genre]||[]));
   if(region!=="domestic")artists.push(...(foreign[genre]||[]));
-  // YouTube Data API search.list troši 100 quota jedinica po upitu.
-  // Biramo nasumičnih 8 izvođača po učitavanju da baza bude raznovrsna bez trošenja kvote.
-  artists=[...artists].sort(()=>Math.random()-.5).slice(0,8);
-  let searchError="";
-  for(let i=0;i<artists.length;i++){
-    try{pool.push(...await search(artists[i],artists[i]))}
+  // Četiri provereno poznate pesme čine početni nivo; ostala četiri upita šire bazu za kasnije.
+  const starters=[
+    ...(region!=="foreign"?(starterSongs.domestic[genre]||starterSongs.domestic["Hitovi"]):[]),
+    ...(region!=="domestic"?(starterSongs.foreign[genre]||starterSongs.foreign["Hitovi"]):[])
+  ].sort(()=>Math.random()-.5).slice(0,4);
+  artists=[...artists].sort(()=>Math.random()-.5).slice(0,4);
+  let searchError="",done=0,total=starters.length+artists.length;
+  for(const [artist,title] of starters){
+    try{
+      const found=await search(artist+" "+title,artist,title);
+      const best=rankPlaylistResult(found,artist,title);
+      if(best)pool.push({...best,artist:{name:artist},title,difficultyTier:0});
+    }catch(e){searchError=e?.message||String(e);console.error("Starter song search failed:",e)}
+    done++;$("classicStatus").textContent="Učitavam poznate hitove "+done+"/"+total+" · "+pool.length+" pesama";
+  }
+  for(const artist of artists){
+    try{pool.push(...(await search(artist,artist)).map(x=>({...x,difficultyTier:Math.min(4,1+Math.floor((x.searchRank??12)/6))})))}
     catch(e){searchError=e?.message||String(e);console.error("YouTube search failed:",e)}
-    $("classicStatus").textContent="Pretraženo "+(i+1)+"/"+artists.length+" izvođača · "+pool.length+" snimaka";
+    done++;$("classicStatus").textContent="Pripremam muziku "+done+"/"+total+" · "+pool.length+" pesama";
   }
   pool=[...new Map(pool.map(x=>[x.videoId,x])).values()];
   $("loadClassic").disabled=false;
@@ -170,7 +198,7 @@ function round(){
   if(mode==="classic"){
     // YouTube relevance order is used as a practical popularity proxy:
     // top results are usually the most recognizable/official hits.
-    const tierOf=x=>Math.min(4,Math.floor((x.searchRank??12)/5));
+    const tierOf=x=>x.difficultyTier??Math.min(4,1+Math.floor((x.searchRank??12)/6));
     let tiered=available.filter(x=>tierOf(x)===difficulty);
     if(!tiered.length){
       for(let distance=1;distance<=4&&!tiered.length;distance++){
