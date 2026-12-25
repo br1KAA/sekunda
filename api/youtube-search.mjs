@@ -1,0 +1,38 @@
+export default async function handler(req, res) {
+  const key = process.env.YOUTUBE_API_KEY;
+  if (!key) return res.status(500).json({ error: "Nedostaje YOUTUBE_API_KEY u Vercel Environment Variables." });
+
+  const q = String(req.query.q || "").trim();
+  if (!q) return res.status(400).json({ error: "Nedostaje pojam za pretragu." });
+  if (q.length > 180) return res.status(400).json({ error: "Upit je predugačak." });
+
+  try {
+    const url = new URL("https://www.googleapis.com/youtube/v3/search");
+    url.search = new URLSearchParams({
+      part: "snippet",
+      type: "video",
+      videoCategoryId: "10",
+      maxResults: "10",
+      q,
+      key
+    }).toString();
+
+    const response = await fetch(url);
+    const data = await response.json();
+    if (!response.ok) {
+      const message = data?.error?.message || "YouTube API pretraga nije uspela.";
+      return res.status(response.status).json({ error: message });
+    }
+
+    const items = (data.items || []).map(item => ({
+      videoId: item.id?.videoId,
+      title: item.snippet?.title || "",
+      channelTitle: item.snippet?.channelTitle || ""
+    })).filter(item => item.videoId);
+
+    res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600");
+    return res.status(200).json({ items });
+  } catch (error) {
+    return res.status(500).json({ error: "Greška pri povezivanju sa YouTube API-jem." });
+  }
+}
