@@ -326,7 +326,7 @@ async function loadClassic(){
     }catch(e){
       searchError=e?.message||String(e);
       console.error("YouTube search failed:",e);
-      if(/quota|daily limit/i.test(searchError))break;
+      if(/quota|daily limit|dnevni limit/i.test(searchError))break;
     }
     done++;
     $("classicStatus").textContent="Učitavam izvođače "+done+"/"+artists.length+" · "+pool.length+" pesama";
@@ -334,7 +334,7 @@ async function loadClassic(){
   pool=[...new Map(pool.map(x=>[x.videoId,x])).values()];
   $("loadClassic").disabled=false;
   if(!pool.length){
-    $("classicStatus").textContent=/quota|daily limit/i.test(searchError)
+    $("classicStatus").textContent=/quota|daily limit|dnevni limit/i.test(searchError)
       ? "Dostignut je dnevni limit YouTube pretrage. Pokušaj ponovo nakon resetovanja kvote ili kada se poveća limit API projekta."
       : searchError
         ? "Pretraga trenutno nije dostupna: "+searchError
@@ -358,7 +358,7 @@ async function loadPlaylist(){
   }
   pool=[...new Map(pool.filter(Boolean).map(x=>[x.videoId,x])).values()];
   $("loadPlaylist").disabled=false;
-  if(!pool.length){$("playlistStatus").textContent="Nijedna pesma nije pronađena. Proveri format i YouTube API ključ.";return}
+  if(!pool.length){$("playlistStatus").textContent=playlistError||"Nijedna pesma nije pronađena. Proveri format i YouTube API ključ.";return}
   mode="playlist";$("mode").textContent="SPOTIFY SEKUNDA · YOUTUBE";round();
 }
 $("regions").querySelectorAll("button").forEach(b=>b.onclick=()=>{
