@@ -1211,9 +1211,9 @@ $("timelineFinish").oninput=()=>{
 };
 $("next").onclick=$("nextFinish").onclick=round;
 </script><script id="higher-lower-logic">
-const hlRegionQueries={
- balkan:"Balkan pop folk music official music videos popular songs",
- foreign:"international pop hits official music videos popular songs"
+const hlRegionVideoIds={
+ balkan:["I6oX8rzbY6E","r30DmTMaKkE","FOSxNYQ3Pq4","4GwpH0ZK6QQ","nb81hlfKmIE","r3omIn6DawY"],
+ foreign:["kJQP7kiw5Fk","JGwWNGJdvx8","RgKAFK5djSk","OPf0YbXqDm0","9bZkp7q19f0","kffacxfA7G4","09R8_2nJtjg","CevxZvSJLk8","YQHsXMglC9A","e-ORhEE9VVg","fRh_vgS2dFE","hT_nvWreIhg","2vjPBrBU-TM","lp-EO5I60KA","YqeW9_5kURI","60ItHLz5WEA"]
 };
 let hlRegion="balkan",hlItems=[],hlLeft=null,hlRight=null,hlScore=0,hlRound=1,hlLocked=false,hlUsed=new Set();
 const hlFmt=n=>Number(n).toLocaleString("sr-RS");
@@ -1250,18 +1250,13 @@ function hlNextPair(){
  document.getElementById("hlPickHigher").disabled=document.getElementById("hlPickLower").disabled=false;
 }
 async function hlLoadRegion(){
- const query=hlRegionQueries[hlRegion];
- const search=await fetch("/api/youtube-search?q="+encodeURIComponent(query),{cache:"no-store"});
- const searchData=await search.json();
- if(!search.ok)throw new Error(searchData.error||"Ne mogu da pronađem pesme za ovaj izbor.");
- const found=(searchData.items||[]).filter(x=>x.videoId).slice(0,25);
- if(found.length<4)throw new Error("Nema dovoljno spotova za ovu kategoriju. Pokušaj kasnije.");
- const ids=found.map(x=>x.videoId);
+ const ids=hlRegionVideoIds[hlRegion];
  const stats=await fetch("/api/youtube-stats?ids="+encodeURIComponent(ids.join(",")),{cache:"no-store"});
- const statsData=await stats.json();
- if(!stats.ok)throw new Error(statsData.error||"Ne mogu da učitam stvarne YouTube preglede.");
- const lookup=new Map(found.map(x=>[x.videoId,x]));
- return (statsData.items||[]).filter(x=>x.videoId&&x.views>0).map(x=>({...x,artist:lookup.get(x.videoId)?.channelTitle||x.artist||""}));
+ const data=await stats.json();
+ if(!stats.ok)throw new Error(data.error||"Ne mogu da učitam stvarne YouTube preglede.");
+ const valid=(data.items||[]).filter(x=>x.videoId&&x.title&&x.views>0);
+ if(valid.length<4)throw new Error("YouTube nije vratio dovoljno dostupnih spotova za ovu kategoriju. Pokušaj kasnije.");
+ return valid;
 }
 async function startHigherLower(){
  show("higherLower");
