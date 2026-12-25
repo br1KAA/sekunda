@@ -527,15 +527,22 @@ async function loadArtist(){
   $("loadArtist").disabled=true;pool=[];used.clear();
   $("artistStatus").textContent="Tražim pesme izvođača "+artist+"…";
   try{
+    // Search without the strict channel filter: public search sources often omit
+    // channelTitle entirely, even when the video title clearly names the artist.
     const found=await Promise.race([
-      search(artist+" official songs",artist,""),
+      search(artist+" pesme songs", "", ""),
       new Promise((_,reject)=>setTimeout(()=>reject(new Error("Pretraga je istekla. Pokušaj ponovo.")),20000))
     ]);
     const wanted=norm(artist);
-    pool=[...new Map(found.filter(x=>{
+    const artistWords=wanted.split(" ").filter(word=>word.length>1);
+    const matchesArtist=x=>{
+      const title=norm(x.youtubeTitle||x.title||"");
       const channel=norm(x.channelTitle||"");
-      return channel===wanted||channel.startsWith(wanted+" ")||channel.startsWith(wanted+" topic");
-    }).map(x=>[x.videoId,x])).values()];
+      const combined=channel+" "+title;
+      return combined.includes(wanted) ||
+        (artistWords.length>1 && artistWords.every(word=>combined.includes(word)));
+    };
+    pool=[...new Map(found.filter(matchesArtist).map(x=>[x.videoId,x])).values()];
     if(!pool.length)throw new Error("Nisam našao snimke sa pouzdanog kanala izvođača. Probaj puno ime ili drugačiji zapis.");
     mode="artist";difficulty=0;roundHistory=[];
     $("mode").textContent="ARTIST RUN · "+artist.toUpperCase();
