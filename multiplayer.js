@@ -75,7 +75,9 @@
     if(error)return; players=data||[];
     $("mpCount").textContent=players.length+"/8";
     $("mpPlayers").innerHTML=players.map(p=>'<div class="mp-player"><div style="font-size:25px">'+safe(p.avatar)+'</div><strong>'+safe(p.nickname)+(p.user_id===room.host_id?' 👑':'')+'</strong><div class="mp-state">'+(p.ready?'● SPREMAN':'○ ČEKA')+'</div><div class="small">'+p.score+' poena</div></div>').join("");
-    $("mpBoard").innerHTML=[...players].sort((a,b)=>b.score-a.score).map((p,i)=>'<div style="padding:5px">'+(i+1)+'. '+safe(p.nickname)+' — <b>'+p.score+'</b></div>').join("");
+    const board=[...players].sort((a,b)=>b.score-a.score);
+    $("mpBoard").innerHTML=board.map((p,i)=>'<div style="padding:5px">'+(i+1)+'. '+safe(p.nickname)+' — <b>'+p.score+'</b></div>').join("");
+    if($("mpRoundBoard")) $("mpRoundBoard").innerHTML="<b>Rezultati uživo</b><br>"+board.map((p,i)=>(i+1)+". "+safe(p.nickname)+" — "+p.score+" poena").join("<br>");
     const allReady=players.length>1&&players.every(p=>p.ready);
     $("mpStart").disabled=!allReady;
     $("mpNotice").textContent=players.length<2?"Potrebna su najmanje 2 igrača.":allReady?"Svi su spremni. Domaćin može da pokrene partiju.":"Čekamo da svi budu spremni.";
