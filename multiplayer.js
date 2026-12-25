@@ -3,7 +3,7 @@
   const KEY = "sb_publishable_3dkNrSZl46Fp-_HnwhIFvw_QcDKO212";
   const db = window.supabase.createClient(URL, KEY);
   const $ = id => document.getElementById(id);
-  let user, room, channel, players = [], host = false;
+  let user, room, channel, players = [], host = false, currentRound = null, roundTimer = null, roundClock = null, roundNo = 0;
   const safe = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
   const status = s => { if ($("mpStatus")) $("mpStatus").textContent = s; };
   async function auth() {
@@ -63,8 +63,9 @@
     channel = db.channel("sekunda-room-"+r.id)
       .on("postgres_changes",{event:"*",schema:"public",table:"sekunda_players",filter:"room_id=eq."+r.id},refresh)
       .on("postgres_changes",{event:"*",schema:"public",table:"sekunda_rooms",filter:"id=eq."+r.id},async payload => {
-        if (payload.new) { room=payload.new; if(room.status==="finished") await podium(); }
+        if (payload.new) { room=payload.new; if(room.status==="finished") await podium(); else if(room.status==="playing" && room.game_state?.round_id && room.game_state.round_id!==currentRound?.id) await openRound(room.game_state.round_id); }
       })
+       .on("postgres_changes",{event:"INSERT",schema:"public",table:"sekunda_rounds",filter:"room_id=eq."+r.id},payload => { openRound(payload.new.id); })
       .on("postgres_changes",{event:"INSERT",schema:"public",table:"sekunda_chat",filter:"room_id=eq."+r.id},payload => {
         $("mpChat").insertAdjacentHTML("beforeend",'<div class="mp-chat-line"><b>'+safe(payload.new.nickname)+'</b> '+safe(payload.new.body)+'</div>');
         $("mpChat").scrollTop=$("mpChat").scrollHeight;
@@ -99,10 +100,73 @@
   }
   async function start() {
     if(!host||players.length<2||!players.every(p=>p.ready))return;
-    $("mpNotice").textContent="Pokretanje partije…";
-    const {error}=await db.from("sekunda_rooms").update({status:"playing",game_state:{phase:"starting",round:1,total_rounds:10}}).eq("id",room.id);
-    $("mpNotice").textContent=error?"Greška: "+error.message:"Partija je pokrenuta. Sinhronizovani meč još nije aktivan.";
+    $("mpNotice").textContent="Učitavam pesme za partiju…";
+    try {
+      region=$("mpRegion").value; genre=$("mpGenre").value; mode="classic";
+      await loadClassic();
+      if(!pool||!pool.length)throw new Error("Nije pronađena nijedna pesma. Pokušaj drugi žanr.");
+      roomSettings={rounds:10,duration:Number($("mpDuration").value),region,genre};
+      const {error}=await db.from("sekunda_rooms").update({status:"playing",settings:roomSettings,game_state:{phase:"starting",round:1,total_rounds:10}}).eq("id",room.id);
+      if(error)throw error;
+      await launchRound(1);
+    } catch(e) { $("mpNotice").textContent="Ne mogu da pokrenem partiju: "+(e.message||e); }
   }
+  async function launchRound(n) {
+    if(!host)return;
+    if(n>10){await db.from("sekunda_rooms").update({status:"finished",game_state:{phase:"finished",round:10}}).eq("id",room.id);return;}
+    const available=pool.filter(x=>x.videoId);
+    if(!available.length)throw new Error("Nema dostupnih YouTube pesama.");
+    const picked=available[Math.floor(Math.random()*available.length)];
+    const {data,error}=await db.rpc("sekunda_start_round",{p_room:room.id,p_round:n,p_video:picked.videoId,p_start:Math.max(0,picked.startSeconds||0),p_artist:picked.artist?.name||picked.artist||"Nepoznat izvođač",p_title:picked.title});
+    if(error)throw error;
+    await openRound(data.round_id);
+  }
+  async function openRound(id) {
+    if(currentRound?.id===id)return;
+    const {data,error}=await db.from("sekunda_rounds").select("*").eq("id",id).single();
+    if(error||!data)return;
+    currentRound=data;roundNo=data.round_no;
+    clearTimeout(roundTimer);clearInterval(roundClock);
+    $("mpRoundLabel").textContent="RUNDA "+roundNo+" / 10";
+    $("mpCountdown").textContent="3";$("mpGameStatus").textContent="Spremi se…";
+    $("mpFeedback").textContent="";$("mpReveal").classList.add("hidden");$("mpNextRound").classList.toggle("hidden",!host);
+    $("mpGuess").value="";$("mpGuess").disabled=false;$("mpSubmitGuess").disabled=false;
+    show("mpGame");
+    const startAt=new Date(data.started_at).getTime(),deadline=new Date(data.deadline).getTime();
+    try { if(playerReady&&player){player.cueVideoById({videoId:data.video_id,startSeconds:Number(data.start_seconds)||0});} } catch(e){}
+    const tick=()=>{
+      const now=Date.now(),left=Math.max(0,deadline-now),toStart=Math.max(0,startAt-now);
+      $("mpCountdown").textContent=toStart>0?String(Math.ceil(toStart/1000)):Math.ceil(left/1000);
+      $("mpTimeBar").style.width=(100*left/Math.max(1,deadline-startAt))+"%";
+      $("mpGameStatus").textContent=toStart>0?"Sinhronizacija…":left>0?"Pogodi što brže!":"Vreme je isteklo.";
+      if(left<=0){clearInterval(roundClock);revealRound();}
+    };
+    tick();roundClock=setInterval(tick,100);
+    if(startAt>Date.now())roundTimer=setTimeout(()=>{try{if(playerReady&&player)player.playVideo()}catch(e){}},Math.max(0,startAt-Date.now()));
+    else try{if(playerReady&&player)player.playVideo()}catch(e){}
+    await refresh();
+  }
+  async function submitGuess() {
+    const guess=$("mpGuess").value.trim();if(!guess||!currentRound)return;
+    $("mpSubmitGuess").disabled=true;
+    const {data,error}=await db.rpc("sekunda_submit_guess",{p_round:currentRound.id,p_guess:guess});
+    if(error){$("mpFeedback").textContent=error.message.includes("Already answered")?"Već si pogodio ovu rundu.":error.message;$("mpSubmitGuess").disabled=false;return;}
+    if(data.correct){$("mpFeedback").textContent="TAČNO! +"+data.points+" poena";$("mpGuess").disabled=true;$("mpSubmitGuess").disabled=true;}
+    else {$("mpFeedback").textContent="Nije tačno — pokušaj ponovo.";$("mpSubmitGuess").disabled=false;$("mpGuess").select();}
+    await refresh();
+  }
+  async function revealRound() {
+    if(!currentRound)return;
+    const {data,error}=await db.rpc("sekunda_reveal_round",{p_round:currentRound.id});
+    if(error)return;
+    $("mpReveal").textContent="Rešenje: "+data.artist+" — "+data.title;
+    $("mpReveal").classList.remove("hidden");$("mpGuess").disabled=true;$("mpSubmitGuess").disabled=true;
+    try{if(playerReady&&player)player.pauseVideo()}catch(e){}
+    await refresh();
+    $("mpNextRound").classList.toggle("hidden",!host);
+    $("mpGameStatus").textContent="Runda "+roundNo+" završena.";
+  }
+  async function nextRound() { if(!host)return; if(roundNo>=10){await db.from("sekunda_rooms").update({status:"finished",game_state:{phase:"finished",round:10}}).eq("id",room.id);} else await launchRound(roundNo+1); }
   async function leave() {
     if(!room)return;
     await db.from("sekunda_players").delete().eq("room_id",room.id).eq("user_id",user.id);
@@ -127,6 +191,9 @@
     $("mpSave").onclick=saveSettings; $("mpStart").onclick=start; $("mpLeave").onclick=leave;
     $("mpSend").onclick=send; $("mpMessage").onkeydown=e=>{if(e.key==="Enter")send()};
     $("mpAgain").onclick=again; $("mpPodiumAgain").onclick=again; $("mpPodiumLobby").onclick=()=>show("mpLobby");
+    $("mpSubmitGuess").onclick=submitGuess; $("mpGuess").onkeydown=e=>{if(e.key==="Enter")submitGuess()};
+    $("mpNextRound").onclick=nextRound; $("mpGameLeave").onclick=()=>show("mpLobby");
+    $("mpPlayAudio").onclick=()=>{try{if(playerReady&&player)player.playVideo()}catch(e){}};
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind);else bind();
 })();
