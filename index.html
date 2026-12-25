@@ -1201,24 +1201,7 @@ $("timelineFinish").oninput=()=>{
 };
 $("next").onclick=$("nextFinish").onclick=round;
 </script><script id="higher-lower-logic">
-const hlCatalog=[
-{id:"kJQP7kiw5Fk",title:"Despacito",artist:"Luis Fonsi ft. Daddy Yankee"},
-{id:"JGwWNGJdvx8",title:"Shape of You",artist:"Ed Sheeran"},
-{id:"RgKAFK5djSk",title:"See You Again",artist:"Wiz Khalifa ft. Charlie Puth"},
-{id:"OPf0YbXqDm0",title:"Uptown Funk",artist:"Mark Ronson ft. Bruno Mars"},
-{id:"9bZkp7q19f0",title:"Gangnam Style",artist:"PSY"},
-{id:"kffacxfA7G4",title:"Baby",artist:"Justin Bieber"},
-{id:"09R8_2nJtjg",title:"Sugar",artist:"Maroon 5"},
-{id:"CevxZvSJLk8",title:"Roar",artist:"Katy Perry"},
-{id:"YQHsXMglC9A",title:"Hello",artist:"Adele"},
-{id:"e-ORhEE9VVg",title:"Blank Space",artist:"Taylor Swift"},
-{id:"fRh_vgS2dFE",title:"Sorry",artist:"Justin Bieber"},
-{id:"hT_nvWreIhg",title:"Counting Stars",artist:"OneRepublic"},
-{id:"2vjPBrBU-TM",title:"Chandelier",artist:"Sia"},
-{id:"lp-EO5I60KA",title:"Thinking Out Loud",artist:"Ed Sheeran"},
-{id:"YqeW9_5kURI",title:"Lean On",artist:"Major Lazer & DJ Snake ft. MØ"},
-{id:"60ItHLz5WEA",title:"Faded",artist:"Alan Walker"}
-];
+const hlVideoIds=["kJQP7kiw5Fk","JGwWNGJdvx8","RgKAFK5djSk","OPf0YbXqDm0","9bZkp7q19f0","kffacxfA7G4","09R8_2nJtjg","CevxZvSJLk8","YQHsXMglC9A","e-ORhEE9VVg","fRh_vgS2dFE","hT_nvWreIhg","2vjPBrBU-TM","lp-EO5I60KA","YqeW9_5kURI","60ItHLz5WEA"];
 let hlItems=[],hlLeft=null,hlRight=null,hlScore=0,hlRound=1,hlLocked=false,hlUsed=new Set();
 const hlFmt=n=>Number(n).toLocaleString("sr-RS");
 function hlRenderSide(side,item){
@@ -1226,16 +1209,18 @@ function hlRenderSide(side,item){
  document.getElementById(prefix+"Img").src=item.thumbnail||("https://i.ytimg.com/vi/"+item.videoId+"/mqdefault.jpg");
  document.getElementById(prefix+"Artist").textContent=item.artist;
  document.getElementById(prefix+"Title").textContent=item.title;
- document.getElementById(prefix+"Views").innerHTML='Pregledi: <strong>?</strong>';
- document.getElementById(side==="left"?"hlLeft":"hlRight").classList.remove("picked","wrong","correct","reveal");
+ document.getElementById(side==="left"?"hlLeft":"hlRight").classList.remove("correct","wrong");
+ if(side==="left")document.getElementById("hlLeftViews").textContent=hlFmt(item.views);
+ else document.getElementById("hlRightViews").innerHTML="<strong>?</strong><span>PREGLEDA</span>";
 }
 function hlNextPair(){
  hlLocked=false;
  if(!hlLeft){
   hlLeft=hlItems[Math.floor(Math.random()*hlItems.length)];
+  hlUsed.add(hlLeft.videoId);
   const choices=hlItems.filter(x=>x.videoId!==hlLeft.videoId);
   hlRight=choices[Math.floor(Math.random()*choices.length)];
-  hlUsed.add(hlLeft.videoId);hlUsed.add(hlRight.videoId);
+  hlUsed.add(hlRight.videoId);
  }else{
   hlLeft=hlRight;
   let choices=hlItems.filter(x=>x.videoId!==hlLeft.videoId&&!hlUsed.has(x.videoId));
@@ -1245,27 +1230,26 @@ function hlNextPair(){
  }
  hlRenderSide("left",hlLeft);hlRenderSide("right",hlRight);
  document.getElementById("hlScore").textContent=hlScore;
- document.getElementById("hlRound").textContent="RUNDA "+hlRound;
- document.getElementById("hlFeedback").textContent="Koja od ove dve pesme ima više pregleda?";
+ document.getElementById("hlRound").textContent="POREĐENJE "+hlRound;
+ document.getElementById("hlFeedback").textContent="Da li pesma desno ima više ili manje pregleda od leve?";
  document.getElementById("hlNext").classList.add("hidden");
  document.getElementById("hlRestart").classList.add("hidden");
- document.getElementById("hlPickLeft").disabled=document.getElementById("hlPickRight").disabled=false;
+ document.getElementById("hlPickHigher").disabled=document.getElementById("hlPickLower").disabled=false;
 }
 async function startHigherLower(){
  show("higherLower");
  const feedback=document.getElementById("hlFeedback");
- feedback.textContent="Učitavam aktuelne preglede sa YouTube-a…";
- document.getElementById("hlPickLeft").disabled=document.getElementById("hlPickRight").disabled=true;
+ feedback.textContent="Učitavam zvanične YouTube preglede…";
+ document.getElementById("hlPickHigher").disabled=document.getElementById("hlPickLower").disabled=true;
+ document.getElementById("hlNext").classList.add("hidden");
  document.getElementById("hlRestart").classList.add("hidden");
  try{
   if(!hlItems.length){
-   const ids=hlCatalog.map(x=>x.id).join(",");
-   const r=await fetch("/api/youtube-stats?ids="+encodeURIComponent(ids));
+   const r=await fetch("/api/youtube-stats?ids="+encodeURIComponent(hlVideoIds.join(",")),{cache:"no-store"});
    const data=await r.json();
-   if(!r.ok)throw new Error(data.error||"Ne mogu da učitam preglede.");
-   const stats=new Map((data.items||[]).map(x=>[x.videoId,x]));
-   hlItems=hlCatalog.map(x=>{const stat=stats.get(x.id);return stat?{...x,videoId:x.id,views:stat.views,thumbnail:stat.thumbnail}:null}).filter(x=>x&&x.views>0);
-   if(hlItems.length<4)throw new Error("Nema dovoljno dostupnih snimaka za poređenje. Pokušaj kasnije.");
+   if(!r.ok)throw new Error(data.error||"Ne mogu da učitam YouTube statistiku.");
+   hlItems=(data.items||[]).filter(x=>x.videoId&&x.title&&x.views>0);
+   if(hlItems.length<4)throw new Error("YouTube je vratio premalo dostupnih spotova za igru. Pokušaj kasnije.");
   }
   hlScore=0;hlRound=1;hlUsed.clear();hlLeft=null;hlRight=null;hlNextPair();
  }catch(e){
@@ -1274,31 +1258,27 @@ async function startHigherLower(){
   document.getElementById("hlRestart").textContent="Pokušaj ponovo";
  }
 }
-function hlChoose(side){
+function hlChoose(choice){
  if(hlLocked)return;
  hlLocked=true;
- const picked=side==="left"?hlLeft:hlRight;
- const other=side==="left"?hlRight:hlLeft;
- const correct=picked.views>=other.views;
+ const isHigher=hlRight.views>hlLeft.views;
+ const correct=(choice==="higher"&&isHigher)||(choice==="lower"&&!isHigher);
  const leftCard=document.getElementById("hlLeft"),rightCard=document.getElementById("hlRight");
- document.getElementById("hlLeftViews").innerHTML='Pregledi: <strong>'+hlFmt(hlLeft.views)+'</strong>';
- document.getElementById("hlRightViews").innerHTML='Pregledi: <strong>'+hlFmt(hlRight.views)+'</strong>';
- document.getElementById("hlPickLeft").disabled=document.getElementById("hlPickRight").disabled=true;
- (side==="left"?leftCard:rightCard).classList.add("picked");
- (hlLeft.views>=hlRight.views?leftCard:rightCard).classList.add("correct");
+ document.getElementById("hlRightViews").innerHTML="<strong>"+hlFmt(hlRight.views)+"</strong><span>PREGLEDA</span>";
+ document.getElementById("hlPickHigher").disabled=document.getElementById("hlPickLower").disabled=true;
+ rightCard.classList.add(correct?"correct":"wrong");
  if(correct){
   hlScore++;hlRound++;
   document.getElementById("hlScore").textContent=hlScore;
-  document.getElementById("hlFeedback").textContent="Tačno! "+picked.title+" ima više pregleda. Nastavi niz!";
+  document.getElementById("hlFeedback").textContent="Tačno! "+(isHigher?"Ima više":"Ima manje")+" pregleda. Nastavi niz!";
   document.getElementById("hlNext").classList.remove("hidden");
  }else{
-  (side==="left"?leftCard:rightCard).classList.add("wrong");
-  document.getElementById("hlFeedback").textContent="Nije tačno. "+other.title+" ima više pregleda. Tvoj niz: "+hlScore+".";
+  document.getElementById("hlFeedback").textContent="Netačno! "+hlRight.title+" ima "+(isHigher?"više":"manje")+" pregleda. Niz: "+hlScore+".";
   document.getElementById("hlRestart").classList.remove("hidden");
  }
 }
-document.getElementById("hlPickLeft").addEventListener("click",()=>hlChoose("left"));
-document.getElementById("hlPickRight").addEventListener("click",()=>hlChoose("right"));
+document.getElementById("hlPickHigher").addEventListener("click",()=>hlChoose("higher"));
+document.getElementById("hlPickLower").addEventListener("click",()=>hlChoose("lower"));
 document.getElementById("hlNext").addEventListener("click",hlNextPair);
 document.getElementById("hlRestart").addEventListener("click",startHigherLower);
 </script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/multiplayer.js"></script></body></html>
