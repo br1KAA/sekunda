@@ -25,7 +25,7 @@
       await auth();
       const { data: r, error } = await db.from("sekunda_rooms").insert({
         code: code(), host_id: user.id,
-        settings: { rounds:10, duration:30, region:"domestic", genre:"Hitovi" }
+        settings: { rounds:10, duration:30, region:"domestic", genre:"Hitovi", mode:$("mpMode").value||"classic", playlistText:"" }
       }).select().single();
       if (error) throw error;
       const { error: pe } = await db.from("sekunda_players").insert({
