@@ -185,6 +185,14 @@ const foreign={
 "Balade":["Adele","Ed Sheeran","Lewis Capaldi","Sam Smith","Alicia Keys","John Legend","Celine Dion","Whitney Houston","Mariah Carey","Bruno Mars","Lady Gaga","Taylor Swift","Billie Eilish","Lana Del Rey","Coldplay","James Arthur","Calum Scott","Lewis Capaldi","Rihanna","Beyoncé","Elton John","Bryan Adams","Phil Collins","George Michael"],
 "Rep/trep":["Eminem","Drake","Kendrick Lamar","Kanye West","Travis Scott","50 Cent","Snoop Dogg","Dr. Dre","Jay-Z","Nas","J. Cole","21 Savage","Future","Lil Wayne","Nicki Minaj","Cardi B","Post Malone","Tyler The Creator","Central Cee","Doja Cat","Bad Bunny","GloRilla","Sexyy Red","Metro Boomin","Don Toliver","Lil Baby","Gunna","Playboi Carti","Yeat","Lil Uzi Vert","Megan Thee Stallion","Ice Spice","Latto","A$AP Rocky","A$AP Ferg","Polo G","Roddy Ricch","Lil Durk","Kodak Black","Offset","Quavo","Migos","Young Thug","21 Savage","Juice WRLD","XXXTENTACION","Pop Smoke","NLE Choppa","Jack Harlow","Lil Nas X","Wiz Khalifa","Tyga","The Game","Rick Ross","Meek Mill","Logic","Childish Gambino","Kid Cudi","Mac Miller","Big Sean","Joey Bada$","Pusha T","Run The Jewels","Wu-Tang Clan","OutKast","2Pac","The Notorious B.I.G.","Ice Cube","LL Cool J","Busta Rhymes","Missy Elliott","Lauryn Hill","Queen Latifah","N.W.A.","Public Enemy","MF DOOM","A Tribe Called Quest","De La Soul","DMX","Ja Rule","T.I.","Gucci Mane","Chief Keef","Lil Yachty","Destroy Lonely","Ken Carson","Don Toliver","Rae Sremmurd","Swae Lee","French Montana","Fetty Wap","Trippie Redd","iann dior","Coi Leray","Rico Nasty","Doechii","Tyla Yaweh","Rauw Alejandro","J Balvin","Ozuna","Anuel AA","Myke Towers","Farruko","Daddy Yankee","Pitbull","Sean Paul","Nicky Jam","Arcangel","Eladio Carrion","Mora","Feid","Karol G","Residente","Snow Tha Product","NF","Tom MacDonald","Yelawolf","Aitch","Dave","Stormzy","Skepta","AJ Tracey","Giggs","Headie One","Unknown T","Digga D","D Block Europe","Loyle Carner","Little Simz","Dave East","French Montana","Central Cee"]
 };
+const curatedRapSongs={
+  domestic:[
+    ["Nucci","Automatti"],["Nucci","Bebo"],["Devito","Uh"],["Devito","Vudu"],["Voyage","Pleši"],["Voyage","Tango"],["Relja","Mišeluk"],["Relja","Made in Balkan"],["Jala Brat","Mafia"],["Jala Brat","Klinka"],["Buba Corelli","Balenciaga"],["Buba Corelli","Toronto"],["Rasta","Kavali"],["Rasta","Adio Amore"],["Coby","Leto je"],["Coby","Zabranjeno"],["Senidah","Mišići"],["Senidah","Slađana"],["Mimi Mercedez","Turbo žurka"],["Corona"," iznad"],["Rimski","Tajland"],["Desingerica","CCAP"],["Desingerica","Pumpaj"],["Crni Cerak","CC #2"],["Fox","Lリ"],["THCF","Ideš za Kanadu"],["Surreal","Nina"],["Seksi","Samo jako"],["Henny"," 가"],["Breskvica","Sava i Dunav"]
+  ],
+  foreign:[
+    ["Drake","God's Plan"],["Drake","One Dance"],["Drake","Hotline Bling"],["Eminem","Without Me"],["Eminem","The Real Slim Shady"],["Eminem","Lose Yourself"],["Travis Scott","goosebumps"],["Travis Scott","SICKO MODE"],["Kendrick Lamar","Not Like Us"],["50 Cent","In Da Club"],["Snoop Dogg","Drop It Like It's Hot"],["Post Malone","Sunflower"],["Post Malone","Rockstar"],["Central Cee","Doja"],["Bad Bunny","Tití Me Preguntó"],["Kanye West","Stronger"],["Kanye West","Gold Digger"],["Migos","Bad and Boujee"],["Lil Nas X","Industry Baby"],["Wiz Khalifa","See You Again"],["Tyler, The Creator","EARFQUAKE"],["21 Savage","redrum"],["Future","Mask Off"],["Cardi B","I Like It"],["Macklemore","Thrift Shop"],["OutKast","Hey Ya!"],["The Notorious B.I.G.","Juicy"],["2Pac","California Love"],["Coolio","Gangsta's Paradise"],["Black Eyed Peas","I Gotta Feeling"]
+  ]
+};
 const starterSongs={
   domestic:{
     "Hitovi":[["Aleksandra Prijović","Dam dam dam"],["Tea Tairović","Bibi Habibi"],["Nucci","Automatti"],["Devito","Uh"],["Voyage","Pleši"],["Relja","Mišeluk"],["Breskvica","Sava i Dunav"],["Mahrina","Tu si zauvek"]],
@@ -341,23 +349,36 @@ function rankPlaylistResult(items,artist,title){
 async function loadClassic(){
   pool=[];used.clear();$("loadClassic").disabled=true;
   $("classicStatus").textContent="Pretražujem poznate izvođače…";
-  let artists=[];
-  if(region!=="foreign")artists.push(...(domestic[genre]||[]));
-  if(region!=="domestic")artists.push(...(foreign[genre]||[]));
-  // Jedan upit po izvođaču umesto šest posebnih upita za svaku početnu pesmu.
-  artists=[...new Set(artists)].sort(()=>Math.random()-.5).slice(0,6);
+  const rapMode=genre==="Rep/trep";
+  let requests=[];
+  if(rapMode){
+    if(region!=="foreign")requests.push(...curatedRapSongs.domestic);
+    if(region!=="domestic")requests.push(...curatedRapSongs.foreign);
+    requests=[...requests].sort(()=>Math.random()-.5).slice(0,6);
+  }else{
+    let artists=[];
+    if(region!=="foreign")artists.push(...(domestic[genre]||[]));
+    if(region!=="domestic")artists.push(...(foreign[genre]||[]));
+    artists=[...new Set(artists)].sort(()=>Math.random()-.5).slice(0,6);
+    requests=artists.map(artist=>[artist,""]);
+  }
   let searchError="",done=0;
-  for(const artist of artists){
+  for(const [artist,title] of requests){
     try{
-      const found=await search(artist,artist);
-      pool.push(...found.map(x=>({...x,difficultyTier:Math.min(4,1+Math.floor((x.searchRank??12)/6))})));
+      const found=await search((artist+" "+title).trim(),artist,title);
+      if(rapMode){
+        const best=rankPlaylistResult(found,artist,title);
+        if(best)pool.push({...best,difficultyTier:0});
+      }else{
+        pool.push(...found.map(x=>({...x,difficultyTier:Math.min(4,1+Math.floor((x.searchRank??12)/6))})));
+      }
     }catch(e){
       searchError=e?.message||String(e);
       console.error("YouTube search failed:",e);
       if(/quota|daily limit|dnevni limit/i.test(searchError))break;
     }
     done++;
-    $("classicStatus").textContent="Učitavam izvođače "+done+"/"+artists.length+" · "+pool.length+" pesama";
+    $("classicStatus").textContent="Učitavam "+(rapMode?"hitove":"izvođače")+" "+done+"/"+requests.length+" · "+pool.length+" pesama";
   }
   pool=[...new Map(pool.map(x=>[x.videoId,x])).values()];
   $("loadClassic").disabled=false;
