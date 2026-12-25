@@ -29,14 +29,25 @@ const foreign={
 };
 let region="mix",genre="Hitovi",pool=[],used=new Set(),song=null,step=0,mode="classic",won=false,timer=null,progressTimer=null,player=null,playerReady=false;
 let difficulty=0,roundHistory=[]; // Hidden adaptive difficulty: 0 = most recognizable, 4 = deeper cuts.
+let cueReady=false,songStartSeconds=0;
 
 function onYouTubeIframeAPIReady(){
   player=new YT.Player("ytPlayer",{
     width:"320",height:"180",
     playerVars:{playsinline:1,controls:0,disablekb:1,fs:0,rel:0},
     events:{
-      onReady:()=>{playerReady=true},
-      onError:(event)=>{$("feedback").textContent=event?.data===101||event?.data===150?"Ovaj snimak ne dozvoljava reprodukciju u kvizu. Preskoči pesmu.":event?.data===100?"Snimak je obrisan ili privatan. Preskoči pesmu.":"YouTube greška pri reprodukciji (kod "+(event?.data??"?")+"). Preskoči pesmu."}
+      onReady:()=>{playerReady=true;if(song)cueSong()},
+      onStateChange:(event)=>{
+        if(event.data===YT.PlayerState.CUED){
+          cueReady=true;
+          const duration=player.getDuration()||180;
+          const maxStart=Math.max(8,duration-35);
+          const minStart=Math.min(12,maxStart);
+          songStartSeconds=Math.floor(minStart+Math.random()*Math.max(1,maxStart-minStart));
+          $("play").disabled=false;
+        }
+      },
+      onError:(event)=>{$("feedback").textContent=event?.data===101||event?.data===150?"Ovaj snimak ne dozvoljava reprodukciju u kvizu. Preskoči pesmu.":event?.data===100?"Snimak je obrisan ili privatan. Preskoči pesmu.":"YouTube greška pri reprodukciji (kod "+(event?.data??"?")+"). Preskoči pesmu.";cueReady=false}
     }
   });
 }
@@ -49,7 +60,13 @@ function onYouTubeIframeAPIReady(){
 function show(id){document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));$(id).classList.add("active");stop()}
 function stop(){
   clearTimeout(timer);clearInterval(progressTimer);
-  if(playerReady&&player){try{player.stopVideo()}catch(e){}}
+  if(playerReady&&player){try{player.pauseVideo()}catch(e){}}
+}
+function cueSong(){
+  if(!playerReady||!player||!song)return;
+  cueReady=false;songStartSeconds=0;$("play").disabled=true;
+  try{player.cueVideoById({videoId:song.videoId,startSeconds:0});}
+  catch(e){$("play").disabled=false;$("feedback").textContent="Ne mogu da pripremim snimak. Pokušaj ponovo."}
 }
 function norm(s){return(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim()}
 function cleanVideoTitle(s){
@@ -166,7 +183,7 @@ function round(){
   $("feedback").textContent="";$("guess").value="";hideSuggestions();
   $("correctBox").classList.add("hidden");$("finishBox").classList.add("hidden");$("statusTop").classList.add("hidden");
   $("play").disabled=$("skip").disabled=$("submit").disabled=$("guess").disabled=false;
-  draw();show("game");
+  draw();show("game");cueSong();
 }
 function draw(){
   $("attemptLabel").textContent="Pokušaj "+(step+1)+" · "+String(steps[step]).replace(".",",")+" sekundi";
@@ -175,10 +192,10 @@ function draw(){
 }
 function playClip(n){
   if(!song)return;
-  if(!playerReady){$("feedback").textContent="YouTube plejer se još učitava. Sačekaj trenutak i klikni ponovo.";return}
-  stop();
+  if(!playerReady||!cueReady){$("feedback").textContent="Pripremam pesmu…";return}
+  clearTimeout(timer);clearInterval(progressTimer);
   try{
-    player.loadVideoById({videoId:song.videoId,startSeconds:0});
+    player.seekTo(songStartSeconds,true);
     player.playVideo();
     timer=setTimeout(()=>player.pauseVideo(),Math.max(.2,n)*1000);
   }catch(e){$("feedback").textContent="Nije moguće pustiti ovaj YouTube snimak."}
@@ -244,14 +261,15 @@ function finish(){
 }
 function fmt(n){n=Math.floor(n||0);return Math.floor(n/60)+":"+String(n%60).padStart(2,"0")}
 function startFull(rangeId,nowId){
-  if(!song||!playerReady){$("feedback").textContent="YouTube plejer se još učitava. Sačekaj trenutak.";return}
-  stop();player.loadVideoById({videoId:song.videoId,startSeconds:0});player.playVideo();
+  if(!song||!playerReady||!cueReady){$("feedback").textContent="Pesma se još priprema. Sačekaj trenutak.";return}
+  clearTimeout(timer);clearInterval(progressTimer);
+  player.seekTo(songStartSeconds,true);player.playVideo();
   const r=$(rangeId),n=$(nowId);r.value=0;n.textContent="0:00";
   progressTimer=setInterval(()=>{
     if(!playerReady)return;
     const state=player.getPlayerState();
     if(state===YT.PlayerState.PLAYING){
-      const t=Math.min(30,player.getCurrentTime()||0);r.value=t;n.textContent=fmt(t);
+      const t=Math.min(30,Math.max(0,(player.getCurrentTime()||songStartSeconds)-songStartSeconds));r.value=t;n.textContent=fmt(t);
       if(t>=30){player.pauseVideo();clearInterval(progressTimer)}
     }
   },200);
@@ -261,10 +279,10 @@ $("replay").onclick=()=>startFull("timeline","now");
 $("replayFinish").onclick=()=>startFull("timelineFinish","nowFinish");
 $("pauseReplay").onclick=$("pauseFinish").onclick=()=>stop();
 $("timeline").oninput=()=>{
-  if(playerReady&&player){player.seekTo(Number($("timeline").value),true);$("now").textContent=fmt(Number($("timeline").value))}
+  if(playerReady&&player){player.seekTo(songStartSeconds+Number($("timeline").value),true);$("now").textContent=fmt(Number($("timeline").value))}
 };
 $("timelineFinish").oninput=()=>{
-  if(playerReady&&player){player.seekTo(Number($("timelineFinish").value),true);$("nowFinish").textContent=fmt(Number($("timelineFinish").value))}
+  if(playerReady&&player){player.seekTo(songStartSeconds+Number($("timelineFinish").value),true);$("nowFinish").textContent=fmt(Number($("timelineFinish").value))}
 };
 $("next").onclick=$("nextFinish").onclick=round;
 </script></body></html>
