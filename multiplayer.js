@@ -178,7 +178,7 @@
     $("mpNextRound").classList.toggle("hidden",!host);
     $("mpGameStatus").textContent="Runda "+roundNo+" završena.";
   }
-  async function nextRound() { if(!host)return; if(roundNo>=10){await db.from("sekunda_rooms").update({status:"finished",game_state:{phase:"finished",round:10}}).eq("id",room.id);} else await launchRound(roundNo+1); }
+  async function nextRound() { if(!host)return; try { if(roundNo>=10){const {error}=await db.from("sekunda_rooms").update({status:"finished",game_state:{phase:"finished",round:10}}).eq("id",room.id);if(error)throw error;} else await launchRound(roundNo+1); } catch(e) { $("mpGameStatus").textContent="Greška pri pokretanju sledeće runde: "+(e.message||e); } }
   async function leave() {
     if(!room)return;
     if(host) {
