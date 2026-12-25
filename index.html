@@ -675,6 +675,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .hl-known-count,.hl-question-count{margin-top:auto;padding:13px 12px 10px;border-radius:9px;background:#d8ff5510;border:1px solid #d8ff5545;display:flex;align-items:baseline;justify-content:center;gap:9px}.hl-known-count strong,.hl-question-count strong{font-size:clamp(23px,3.4vw,34px);line-height:1;font-weight:950;color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:-.04em}.hl-known-count span,.hl-question-count span{font-size:9px;letter-spacing:1.5px;font-weight:900;color:#aaa9a2}.hl-question-count{background:#a99bff0d;border-color:#a99bff55;min-height:58px}.hl-question-count strong{color:#c2b8ff}.hl-choice-label{text-align:center;margin:13px 0 9px;color:#aaa9a2;font-size:9px;font-weight:850;letter-spacing:1px}.hl-choice-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hl-pick{min-height:43px;padding:9px 12px;background:#d8ff55;color:#171914;border:0;border-radius:8px;font-size:11px;letter-spacing:.7px;font-weight:950;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:7px}.hl-pick span{font-size:16px}.hl-pick:last-child{background:#a99bff;color:#191722}.hl-pick:hover{filter:brightness(1.1);transform:translateY(-1px)}.hl-pick:disabled{opacity:.45;cursor:default;transform:none}
 .hl-vs{align-self:center;justify-self:center;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#303239;border:1px solid #555861;color:#f2f0e9;font-size:10px;font-weight:950}.hl-track.correct{border-color:#82d6a0;box-shadow:0 0 0 2px #82d6a020}.hl-track.wrong{border-color:#ff7c70;box-shadow:0 0 0 2px #ff7c7020}.hl-feedback{min-height:32px;text-align:center;color:var(--muted);font-size:13px;margin:17px auto 5px}.hl-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.hl-note{max-width:650px;margin:15px auto;text-align:center;font-size:10px;color:#8f908b}
 @media(max-width:620px){.hl-head{margin:28px auto 18px}.hl-duel{grid-template-columns:1fr;gap:9px}.hl-vs{width:30px;height:30px;margin:-3px 0;z-index:2}.hl-track{padding:12px}.hl-art{aspect-ratio:16/7}.hl-track-info{min-height:54px}.hl-track h3{font-size:17px}.hl-known-count,.hl-question-count{padding:10px}.hl-known-count strong,.hl-question-count strong{font-size:25px}}
+</style><style id="higher-lower-region-style">
+.hl-region-switch{max-width:850px;margin:24px auto 0;display:flex;gap:7px;padding:5px;background:#1c1e22;border:1px solid #3b3d43;border-radius:12px;width:max-content}
+.hl-region{border:0;border-radius:8px;background:transparent;color:#aaa9a2;padding:10px 24px;font:800 12px inherit;letter-spacing:.4px;cursor:pointer;transition:background .15s,color .15s}
+.hl-region.active{background:#d8ff55;color:#171914;box-shadow:0 2px 10px #d8ff5520}
+.hl-region:focus-visible{outline:2px solid #a99bff;outline-offset:2px}
+@media(max-width:620px){.hl-region-switch{margin-top:18px;width:100%;display:grid;grid-template-columns:1fr 1fr}.hl-region{padding:11px}}
 </style></head><body><aside id="siteVolumeDock" aria-label="Jačina zvuka"><span class="volume-icon" id="siteVolumeIcon">🔊</span><label for="siteVolume">ZVUK</label><input id="siteVolume" type="range" min="0" max="100" value="35" step="1" aria-label="Jačina zvuka sajta"><output id="siteVolumeValue" for="siteVolume">35%</output></aside><div class="app"><div class="brand"><span class="brand-mark">♫</span> KO TO PEVA<span class="brand-q">?</span><span class="brand-tag">MUZIČKI KVIZ</span></div>
 <section id="home" class="screen active"><div class="hero"><div class="muted">MUZIČKI KVIZ ZA EKIPU I SOLO IGRU</div><h1>Ko to <em>peva?</em></h1><div class="ktp-live-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p class="muted">Čuješ pesmu. Prepoznaješ hit. Koliko brzo znaš odgovor?</p></div><div class="cards"><button class="card" onclick="show('setup')">🎧<h2>Brzi kviz</h2><p>Nasumične domaće i strane pesme. Prepoznaj ih za par sekundi.</p></button><button class="card" onclick="show('playlistSetup')">♫<h2>Moja plejlista</h2><p>Igraj uz pesme koje sam izabereš sa Spotify-ja.</p></button><button class="card" onclick="show('artistSetup')">🎤<h2>Jedan izvođač</h2><p>Izaberi omiljenog izvođača i pogodi njegove pesme.</p></button><button class="card" onclick="startHigherLower()">↕<h2>Higher / Lower</h2><p>Dve pesme, dva broja pregleda. Pogodi koja ima više.</p></button><button class="card" onclick="show('multiSetup');setTimeout(()=>{const m=document.getElementById('mpMode');if(m){m.value='multilista';m.dispatchEvent(new Event('change'));}},0)">♫<h2>Zajednička plejlista</h2><p>Takmičite se uz istu Spotify plejlistu.</p></button></div></section>
 
@@ -705,6 +711,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <section id="mpGame" class="screen"><button class="back" id="mpGameLeave">← Nazad u lobby</button><div class="hero"><div class="muted" id="mpRoundLabel">RUNDA 1 / 10</div><h1 id="mpCountdown">3</h1><p id="mpGameStatus">Priprema pesme…</p></div><div class="panel" style="max-width:650px;margin:auto"><div class="progress"><div id="mpTimeBar"></div></div><div class="playrow"><button class="primary" id="mpPlayAudio" aria-pressed="false">▶ Pusti pesmu</button></div><div class="guess mp-guess-row"><div class="suggest-wrap"><input id="mpGuess" placeholder="Izvođač ili naziv pesme…" maxlength="120" autocomplete="off" aria-label="Pogodi pesmu"><div id="mpSuggestions" class="suggestions hidden"></div></div><button class="primary" id="mpSubmitGuess">POGODI</button><button class="secondary" id="mpSkip">PRESKOČI</button></div><div class="result" id="mpFeedback"></div><div id="mpReveal" class="answer hidden"></div><div id="mpRoundBoard" class="info"></div><div class="playrow"><button class="primary hidden" id="mpNextRound">Sledeća runda →</button></div></div></section><section id="mpPodium" class="screen"><div class="hero"><div class="muted">KRAJ PARTIJE</div><h1>GG!</h1></div><div id="mpWinners" class="cards"></div><div class="playrow"><button class="primary" id="mpPodiumAgain">Igraj ponovo</button><button class="secondary" id="mpPodiumLobby">Soba</button></div></section>
 <section id="higherLower" class="screen">
 <button class="back" onclick="show('home')">← Nazad</button>
+<div class="hl-region-switch" role="group" aria-label="Izbor muzike">
+ <button type="button" class="hl-region active" data-region="balkan" aria-pressed="true">Balkan</button>
+ <button type="button" class="hl-region" data-region="foreign" aria-pressed="false">Strano</button>
+</div>
 <div class="hl-head">
  <div class="hl-kicker">KO TO PEVA? / VIŠE ILI MANJE</div>
  <h2>Higher <span>/</span> Lower</h2>
@@ -1201,13 +1211,16 @@ $("timelineFinish").oninput=()=>{
 };
 $("next").onclick=$("nextFinish").onclick=round;
 </script><script id="higher-lower-logic">
-const hlVideoIds=["kJQP7kiw5Fk","JGwWNGJdvx8","RgKAFK5djSk","OPf0YbXqDm0","9bZkp7q19f0","kffacxfA7G4","09R8_2nJtjg","CevxZvSJLk8","YQHsXMglC9A","e-ORhEE9VVg","fRh_vgS2dFE","hT_nvWreIhg","2vjPBrBU-TM","lp-EO5I60KA","YqeW9_5kURI","60ItHLz5WEA"];
-let hlItems=[],hlLeft=null,hlRight=null,hlScore=0,hlRound=1,hlLocked=false,hlUsed=new Set();
+const hlRegionQueries={
+ balkan:"Balkan pop folk music official music videos popular songs",
+ foreign:"international pop hits official music videos popular songs"
+};
+let hlRegion="balkan",hlItems=[],hlLeft=null,hlRight=null,hlScore=0,hlRound=1,hlLocked=false,hlUsed=new Set();
 const hlFmt=n=>Number(n).toLocaleString("sr-RS");
 function hlRenderSide(side,item){
  const prefix=side==="left"?"hlLeft":"hlRight";
  document.getElementById(prefix+"Img").src=item.thumbnail||("https://i.ytimg.com/vi/"+item.videoId+"/mqdefault.jpg");
- document.getElementById(prefix+"Artist").textContent=item.artist;
+ document.getElementById(prefix+"Artist").textContent=item.artist||item.channelTitle||"";
  document.getElementById(prefix+"Title").textContent=item.title;
  document.getElementById(side==="left"?"hlLeft":"hlRight").classList.remove("correct","wrong");
  if(side==="left")document.getElementById("hlLeftViews").textContent=hlFmt(item.views);
@@ -1236,21 +1249,30 @@ function hlNextPair(){
  document.getElementById("hlRestart").classList.add("hidden");
  document.getElementById("hlPickHigher").disabled=document.getElementById("hlPickLower").disabled=false;
 }
+async function hlLoadRegion(){
+ const query=hlRegionQueries[hlRegion];
+ const search=await fetch("/api/youtube-search?q="+encodeURIComponent(query),{cache:"no-store"});
+ const searchData=await search.json();
+ if(!search.ok)throw new Error(searchData.error||"Ne mogu da pronađem pesme za ovaj izbor.");
+ const found=(searchData.items||[]).filter(x=>x.videoId).slice(0,25);
+ if(found.length<4)throw new Error("Nema dovoljno spotova za ovu kategoriju. Pokušaj kasnije.");
+ const ids=found.map(x=>x.videoId);
+ const stats=await fetch("/api/youtube-stats?ids="+encodeURIComponent(ids.join(",")),{cache:"no-store"});
+ const statsData=await stats.json();
+ if(!stats.ok)throw new Error(statsData.error||"Ne mogu da učitam stvarne YouTube preglede.");
+ const lookup=new Map(found.map(x=>[x.videoId,x]));
+ return (statsData.items||[]).filter(x=>x.videoId&&x.views>0).map(x=>({...x,artist:lookup.get(x.videoId)?.channelTitle||x.artist||""}));
+}
 async function startHigherLower(){
  show("higherLower");
  const feedback=document.getElementById("hlFeedback");
- feedback.textContent="Učitavam zvanične YouTube preglede…";
+ feedback.textContent="Tražim spotove i učitavam stvarne YouTube preglede…";
  document.getElementById("hlPickHigher").disabled=document.getElementById("hlPickLower").disabled=true;
  document.getElementById("hlNext").classList.add("hidden");
  document.getElementById("hlRestart").classList.add("hidden");
  try{
-  if(!hlItems.length){
-   const r=await fetch("/api/youtube-stats?ids="+encodeURIComponent(hlVideoIds.join(",")),{cache:"no-store"});
-   const data=await r.json();
-   if(!r.ok)throw new Error(data.error||"Ne mogu da učitam YouTube statistiku.");
-   hlItems=(data.items||[]).filter(x=>x.videoId&&x.title&&x.views>0);
-   if(hlItems.length<4)throw new Error("YouTube je vratio premalo dostupnih spotova za igru. Pokušaj kasnije.");
-  }
+  hlItems=await hlLoadRegion();
+  if(hlItems.length<4)throw new Error("Nema dovoljno dostupnih spotova sa statistikama u ovoj kategoriji.");
   hlScore=0;hlRound=1;hlUsed.clear();hlLeft=null;hlRight=null;hlNextPair();
  }catch(e){
   feedback.textContent=e.message||"Greška pri učitavanju pregleda.";
@@ -1263,7 +1285,7 @@ function hlChoose(choice){
  hlLocked=true;
  const isHigher=hlRight.views>hlLeft.views;
  const correct=(choice==="higher"&&isHigher)||(choice==="lower"&&!isHigher);
- const leftCard=document.getElementById("hlLeft"),rightCard=document.getElementById("hlRight");
+ const rightCard=document.getElementById("hlRight");
  document.getElementById("hlRightViews").innerHTML="<strong>"+hlFmt(hlRight.views)+"</strong><span>PREGLEDA</span>";
  document.getElementById("hlPickHigher").disabled=document.getElementById("hlPickLower").disabled=true;
  rightCard.classList.add(correct?"correct":"wrong");
@@ -1277,6 +1299,13 @@ function hlChoose(choice){
   document.getElementById("hlRestart").classList.remove("hidden");
  }
 }
+document.querySelectorAll(".hl-region").forEach(button=>button.addEventListener("click",()=>{
+ if(hlRegion===button.dataset.region)return;
+ hlRegion=button.dataset.region;
+ document.querySelectorAll(".hl-region").forEach(b=>{const active=b===button;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active))});
+ hlItems=[];hlLeft=null;hlRight=null;hlUsed.clear();
+ startHigherLower();
+}));
 document.getElementById("hlPickHigher").addEventListener("click",()=>hlChoose("higher"));
 document.getElementById("hlPickLower").addEventListener("click",()=>hlChoose("lower"));
 document.getElementById("hlNext").addEventListener("click",hlNextPair);
