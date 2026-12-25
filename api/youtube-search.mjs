@@ -19,6 +19,61 @@ function normalizeItems(items) {
     .filter(item => item.videoId && item.title && !unwantedPattern.test(item.title) && !/[\\u0370-\\u03FF\\u0590-\\u05FF]/.test(item.title));
 }
 
+
+function extractBalancedJson(source, start) {
+  let depth = 0, inString = false, escaped = false;
+  for (let i = start; i < source.length; i++) {
+    const ch = source[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (ch === "\\\\") escaped = true;
+      else if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') inString = true;
+    else if (ch === "{") depth++;
+    else if (ch === "}" && --depth === 0) return source.slice(start, i + 1);
+  }
+  return "";
+}
+
+async function searchYouTubePage(q) {
+  const url = new URL("https://www.youtube.com/results");
+  url.search = new URLSearchParams({ search_query: q }).toString();
+  const response = await fetch(url, {
+    headers: {
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36",
+      "Accept-Language": "sr-RS,sr;q=0.9,en;q=0.8"
+    },
+    signal: AbortSignal.timeout(6500)
+  });
+  if (!response.ok) throw new Error("YouTube page returned HTTP " + response.status);
+  const html = await response.text();
+  const results = [];
+  const marker = '"videoRenderer":';
+  let cursor = 0;
+  while (results.length < 25) {
+    const at = html.indexOf(marker, cursor);
+    if (at < 0) break;
+    const start = html.indexOf("{", at + marker.length);
+    if (start < 0) break;
+    const raw = extractBalancedJson(html, start);
+    if (!raw) break;
+    cursor = start + raw.length;
+    try {
+      const item = JSON.parse(raw);
+      const text = value => value?.runs?.map(run => run.text || "").join("") || value?.simpleText || "";
+      const videoId = item.videoId;
+      const title = text(item.title);
+      const channelTitle = text(item.ownerText) || text(item.shortBylineText);
+      if (videoId && title) results.push({ videoId, title, channelTitle, channelId: item.ownerText?.runs?.[0]?.navigationEndpoint?.browseEndpoint?.browseId || "" });
+    } catch {}
+  }
+  const items = normalizeItems(results);
+  if (!items.length) throw new Error("YouTube page returned no usable videos");
+  return items;
+}
+
 async function searchInvidious(q) {
   const requests = INVIDIOUS_INSTANCES.map(async base => {
     const url = new URL("/api/v1/search", base);
@@ -108,6 +163,13 @@ export default async function handler(req, res) {
     }
   } else {
     console.warn("YOUTUBE_API_KEY missing; using Invidious fallback.");
+  }
+
+  try {
+    const pageItems = await searchYouTubePage(q);
+    return res.status(200).json({ items: pageItems, source: "youtube-page" });
+  } catch (error) {
+    console.warn("YouTube HTML fallback failed:", error?.message || error);
   }
 
   const fallbackItems = await searchInvidious(q);
