@@ -312,36 +312,33 @@ function rankPlaylistResult(items,artist,title){
 }
 async function loadClassic(){
   pool=[];used.clear();$("loadClassic").disabled=true;
-  $("classicStatus").textContent="Pretražujem YouTube…";
+  $("classicStatus").textContent="Pretražujem poznate izvođače…";
   let artists=[];
   if(region!=="foreign")artists.push(...(domestic[genre]||[]));
   if(region!=="domestic")artists.push(...(foreign[genre]||[]));
-  // Četiri provereno poznate pesme čine početni nivo; ostala četiri upita šire bazu za kasnije.
-  const starters=[
-    ...(region!=="foreign"?(starterSongs.domestic[genre]||starterSongs.domestic["Hitovi"]):[]),
-    ...(region!=="domestic"?(starterSongs.foreign[genre]||starterSongs.foreign["Hitovi"]):[])
-  ].sort(()=>Math.random()-.5).slice(0,6);
-  artists=[...artists].sort(()=>Math.random()-.5).slice(0,2);
-  let searchError="",done=0,total=starters.length+artists.length;
-  for(const [artist,title] of starters){
-    try{
-      const found=await search(artist+" "+title,artist,title);
-      const best=rankPlaylistResult(found,artist,title);
-      if(best)pool.push({...best,artist:{name:artist},title:best.title,difficultyTier:0});
-    }catch(e){searchError=e?.message||String(e);console.error("Starter song search failed:",e)}
-    done++;$("classicStatus").textContent="Učitavam poznate hitove "+done+"/"+total+" · "+pool.length+" pesama";
-  }
+  // Jedan upit po izvođaču umesto šest posebnih upita za svaku početnu pesmu.
+  artists=[...new Set(artists)].sort(()=>Math.random()-.5).slice(0,3);
+  let searchError="",done=0;
   for(const artist of artists){
-    try{pool.push(...(await search(artist,artist)).map(x=>({...x,difficultyTier:Math.min(4,1+Math.floor((x.searchRank??12)/6))})))}
-    catch(e){searchError=e?.message||String(e);console.error("YouTube search failed:",e)}
-    done++;$("classicStatus").textContent="Pripremam muziku "+done+"/"+total+" · "+pool.length+" pesama";
+    try{
+      const found=await search(artist,artist);
+      pool.push(...found.map(x=>({...x,difficultyTier:Math.min(4,1+Math.floor((x.searchRank??12)/6))})));
+    }catch(e){
+      searchError=e?.message||String(e);
+      console.error("YouTube search failed:",e);
+      if(/quota|daily limit/i.test(searchError))break;
+    }
+    done++;
+    $("classicStatus").textContent="Učitavam izvođače "+done+"/"+artists.length+" · "+pool.length+" pesama";
   }
   pool=[...new Map(pool.map(x=>[x.videoId,x])).values()];
   $("loadClassic").disabled=false;
   if(!pool.length){
-    $("classicStatus").textContent=searchError
-      ? "YouTube greška: "+searchError
-      : "YouTube nije vratio nijedan rezultat. Promeni žanr ili pokušaj ponovo.";
+    $("classicStatus").textContent=/quota|daily limit/i.test(searchError)
+      ? "Dostignut je dnevni limit YouTube pretrage. Pokušaj ponovo nakon resetovanja kvote ili kada se poveća limit API projekta."
+      : searchError
+        ? "Pretraga trenutno nije dostupna: "+searchError
+        : "YouTube nije vratio nijedan rezultat. Promeni žanr ili pokušaj ponovo.";
     return;
   }
   mode="classic";difficulty=0;roundHistory=[];$("mode").textContent="SEKUNDA";round();
@@ -440,41 +437,11 @@ function showSuggestionItems(items){
     if(t){$("guess").value=t.artist.name+" — "+t.title;hideSuggestions();$("guess").focus()}
   });
 }
-async function renderSuggestions(){
-  const q=$("guess").value.trim(),normalized=norm(q),request=++suggestionRequest;
-  clearTimeout(suggestionTimer);
+function renderSuggestions(){
+  const q=$("guess").value.trim(),normalized=norm(q);
   if(!normalized||won){hideSuggestions();return}
-  // Show already loaded tracks immediately, then broaden the search across YouTube.
   const local=pool.filter(t=>norm(t.title+" "+t.artist.name).includes(normalized));
-  if(local.length)showSuggestionItems(local.slice(0,12));else hideSuggestions();
-  if(normalized.length<4)return;
-  suggestionTimer=setTimeout(async()=>{
-    try{
-      let found=suggestionCache.get(normalized);
-      if(!found){
-        found=await search(q);
-        suggestionCache.set(normalized,found);
-      }
-      if(request!==suggestionRequest||norm($("guess").value)!==normalized||won)return;
-      const artistDirectory=(region==="domestic"?domestic:foreign);
-      const allowedArtists=[...new Set(Object.values(artistDirectory).flat())];
-      const matches=found.filter(t=>{
-        const raw=norm((t.youtubeTitle||"")+" "+(t.channelTitle||""));
-        const artistMatch=allowedArtists.some(name=>{
-          const n=norm(name);
-          return raw.includes(n) || (n.length>7 && raw.includes(n.split(" ")[0]) && raw.includes(n.split(" ").slice(-1)[0]));
-        });
-        const queryMatch=norm((t.youtubeTitle||"")+" "+t.title).includes(normalized);
-        return artistMatch && queryMatch;
-      });
-      const merged=[...local,...matches];
-      const unique=[...new Map(merged.map(t=>[t.videoId,t])).values()];
-      showSuggestionItems(unique.slice(0,12));
-    }catch(e){
-      console.warn("Autocomplete search failed:",e);
-      if(request===suggestionRequest&&!local.length)hideSuggestions();
-    }
-  },650);
+  showSuggestionItems(local.slice(0,12));
 }
 $("guess").addEventListener("input",renderSuggestions);
 $("guess").addEventListener("focus",renderSuggestions);
