@@ -349,9 +349,14 @@ function rankPlaylistResult(items,artist,title){
   };
   return [...items].map(x=>({item:x,score:score(x)})).filter(x=>x.score>=0).sort((a,b)=>b.score-a.score)[0]?.item||null;
 }
-async function loadClassic(){
-  pool=[];used.clear();$("loadClassic").disabled=true;
-  $("classicStatus").textContent="Pretražujem poznate izvođače…";
+async function loadClassic({multiplayer=false}={}){
+  pool=[];used.clear();
+  if(!multiplayer)$("loadClassic").disabled=true;
+  const setStatus=message=>{
+    $("classicStatus").textContent=message;
+    if(multiplayer&&$("mpNotice"))$("mpNotice").textContent=message;
+  };
+  setStatus("Pretražujem poznate izvođače…");
   const rapMode=genre==="Rep/trep";
   let requests=[];
   let rapArtists=[];
@@ -359,45 +364,44 @@ async function loadClassic(){
   if(region!=="domestic")rapArtists.push(...(foreign[genre]||[]));
   rapArtists=[...new Set(rapArtists)].sort(()=>Math.random()-.5);
   if(rapMode){
-    // Use the full artist pool, not a tiny hand-picked song list.
-    // Relevance-ranked YouTube results naturally favor each artist's better-known tracks.
     requests=rapArtists.slice(0,8).map(artist=>[artist,""]);
   }else{
     let artists=[];
     if(region!=="foreign")artists.push(...(domestic[genre]||[]));
     if(region!=="domestic")artists.push(...(foreign[genre]||[]));
-    artists=[...new Set(artists)].sort(()=>Math.random()-.5).slice(0,6);
-    requests=artists.map(artist=>[artist,""]);
+    requests=[...new Set(artists)].sort(()=>Math.random()-.5).slice(0,6).map(artist=>[artist,""]);
   }
-  let searchError="",done=0;
-  for(const [artist,title] of requests){
+  if(!requests.length)throw new Error("Nema izvođača za izabrani region i žanr.");
+  let done=0,errors=[];
+  const jobs=requests.map(async([artist,title])=>{
     try{
-      const found=await search((artist+" "+title).trim(),artist,title);
-      if(rapMode){
-        // Keep the strongest relevance results for each artist; avoid obscure deep cuts.
-        pool.push(...found.slice(0,8).map(x=>({...x,difficultyTier:0})));
-      }else{
-        pool.push(...found.map(x=>({...x,difficultyTier:Math.min(4,1+Math.floor((x.searchRank??12)/6))})));
-      }
+      const found=await Promise.race([
+        search((artist+" "+title).trim(),artist,title),
+        new Promise((_,reject)=>setTimeout(()=>reject(new Error("Pretraga je istekla (timeout).")),16000))
+      ]);
+      if(rapMode)pool.push(...found.slice(0,8).map(x=>({...x,difficultyTier:0})));
+      else pool.push(...found.map(x=>({...x,difficultyTier:Math.min(4,1+Math.floor((x.searchRank??12)/6))})));
     }catch(e){
-      searchError=e?.message||String(e);
-      console.error("YouTube search failed:",e);
-      if(/quota|daily limit|dnevni limit/i.test(searchError))break;
+      errors.push(e?.message||String(e));
+      console.error("YouTube search failed for "+artist+":",e);
+    }finally{
+      done++;
+      setStatus("Učitavam "+(rapMode?"hitove":"izvođače")+" "+done+"/"+requests.length+" · "+pool.length+" pesama");
     }
-    done++;
-    $("classicStatus").textContent="Učitavam "+(rapMode?"hitove":"izvođače")+" "+done+"/"+requests.length+" · "+pool.length+" pesama";
-  }
-  pool=[...new Map(pool.map(x=>[x.videoId,x])).values()];
-  $("loadClassic").disabled=false;
+  });
+  await Promise.all(jobs);
+  pool=[...new Map(pool.filter(x=>x?.videoId).map(x=>[x.videoId,x])).values()];
+  if(!multiplayer)$("loadClassic").disabled=false;
   if(!pool.length){
-    $("classicStatus").textContent=/quota|daily limit|dnevni limit/i.test(searchError)
-      ? "Dostignut je dnevni limit YouTube pretrage. Pokušaj ponovo nakon resetovanja kvote ili kada se poveća limit API projekta."
-      : searchError
-        ? "Pretraga trenutno nije dostupna: "+searchError
-        : "YouTube nije vratio nijedan rezultat. Promeni žanr ili pokušaj ponovo.";
+    const detail=errors[0]||"YouTube nije vratio nijedan rezultat.";
+    throw new Error("Pretraga pesama nije uspela. "+detail+" Pokušaj ponovo za nekoliko minuta.");
+  }
+  mode="classic";difficulty=0;roundHistory=[];
+  if(multiplayer){
+    setStatus("Učitano "+pool.length+" pesama. Pokrećem partiju…");
     return;
   }
-  mode="classic";difficulty=0;roundHistory=[];$("mode").textContent="SEKUNDA";round();
+  $("mode").textContent="SEKUNDA";round();
 }
 async function loadPlaylist(){
   pool=[];used.clear();
