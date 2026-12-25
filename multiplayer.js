@@ -191,12 +191,21 @@
       catch(e){console.warn("Multiplayer autocomplete failed",e);}
     },450);
   }
-  function setMpAudio(playing){\n    mpAudioPlaying=playing;\n    const b=$("mpPlayAudio");\n    if(b){b.textContent=playing?"Ⅱ Pauziraj pesmu":"▶ Pusti pesmu";b.setAttribute("aria-pressed",String(playing));}\n  }\n  function toggleMpAudio(){\n    try{if(!playerReady||!player)return;if(mpAudioPlaying){player.pauseVideo();setMpAudio(false);}else{player.playVideo();setMpAudio(true);}}catch(e){$("mpGameStatus").textContent="Ne mogu da promenim reprodukciju.";}\n  }\n  function skipRound(){
+  function setMpAudio(playing){
+    mpAudioPlaying=playing;
+    const b=$("mpPlayAudio");
+    if(b){b.textContent=playing?"Ⅱ Pauziraj pesmu":"▶ Pusti pesmu";b.setAttribute("aria-pressed",String(playing));}
+  }
+  function toggleMpAudio(){
+    try{if(!playerReady||!player)return;if(mpAudioPlaying){player.pauseVideo();setMpAudio(false);}else{player.playVideo();setMpAudio(true);}}catch(e){$("mpGameStatus").textContent="Ne mogu da promenim reprodukciju.";}
+  }
+  function skipRound(){
     if(!currentRound||mpSkipped||$("mpGuess").disabled)return;
     mpSkipped=true;hideMpSuggestions();
     $("mpGuess").disabled=true;$("mpSubmitGuess").disabled=true;$("mpSkip").disabled=true;
     $("mpFeedback").textContent="Preskočio si ovu rundu. Čekaš sledeću pesmu.";
     try{if(playerReady&&player)player.pauseVideo()}catch(e){}
+    setMpAudio(false);
   }
   async function submitGuess() {
     const guess=$("mpGuess").value.trim();if(!guess||!currentRound||mpSkipped)return;hideMpSuggestions();
@@ -214,6 +223,7 @@
     hideMpSuggestions();$("mpReveal").textContent="Rešenje: "+data.artist+" — "+data.title;
     $("mpReveal").classList.remove("hidden");$("mpGuess").disabled=true;$("mpSubmitGuess").disabled=true;
     try{if(playerReady&&player)player.pauseVideo()}catch(e){}
+    setMpAudio(false);
     await refresh();
     $("mpNextRound").classList.toggle("hidden",!host);
     $("mpGameStatus").textContent="Runda "+roundNo+" završena.";
