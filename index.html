@@ -650,8 +650,26 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 }
 @media(prefers-reduced-motion:reduce){.screen{animation:none!important}}
 </style>
+
+<style id="kotopeva-hero-fix">
+#home .hero>.muted:before{content:none!important;display:none!important}
+#home .hero>.muted:first-child{display:block;color:var(--accent)!important;font-size:10px!important;letter-spacing:2px!important;font-weight:900!important;margin:0 0 18px}
+#home .hero>p.muted{display:block;color:#aaa9a2!important;font-size:16px!important;letter-spacing:0!important;font-weight:450!important;margin:0!important;max-width:520px!important}
+#home .hero:after{content:none!important;display:none!important}
+#home .hero{padding-right:230px!important}
+#home .ktp-live-wave{position:absolute;right:20px;top:50%;transform:translateY(-50%);width:180px;height:86px;display:flex;align-items:center;justify-content:center;gap:4px;pointer-events:none;overflow:hidden}
+#home .ktp-live-wave i{display:block;flex:1;max-width:5px;height:var(--h,22%);min-height:5px;border-radius:5px;background:var(--c,var(--accent));transform-origin:center;animation:ktpWave var(--speed,850ms) ease-in-out infinite alternate;animation-delay:var(--delay,0ms);opacity:.92;will-change:transform}
+#home .ktp-live-wave i:nth-child(3n){--h:74%;--speed:620ms;--delay:-330ms}
+#home .ktp-live-wave i:nth-child(3n + 1){--h:42%;--speed:790ms;--delay:-510ms;--c:#a99bff}
+#home .ktp-live-wave i:nth-child(4n + 2){--h:92%;--speed:710ms;--delay:-170ms}
+#home .ktp-live-wave i:nth-child(5n){--h:58%;--speed:930ms;--delay:-640ms;--c:#a99bff}
+#home .ktp-live-wave i:nth-child(7n){--h:100%;--speed:560ms;--delay:-250ms}
+@keyframes ktpWave{0%{transform:scaleY(.18);opacity:.48}45%{transform:scaleY(1);opacity:1}100%{transform:scaleY(.3);opacity:.72}}
+@media(max-width:700px){#home .hero{padding-right:0!important;padding-bottom:100px!important}#home .ktp-live-wave{top:auto;bottom:14px;left:0;right:auto;transform:none;width:150px;height:58px}#home .hero>p.muted{font-size:14px!important}}
+@media(prefers-reduced-motion:reduce){#home .ktp-live-wave i{animation:none!important;transform:scaleY(.55)}}
+</style>
 </head><body><aside id="siteVolumeDock" aria-label="Jačina zvuka"><span class="volume-icon" id="siteVolumeIcon">🔊</span><label for="siteVolume">ZVUK</label><input id="siteVolume" type="range" min="0" max="100" value="35" step="1" aria-label="Jačina zvuka sajta"><output id="siteVolumeValue" for="siteVolume">35%</output></aside><div class="app"><div class="brand"><span class="brand-mark">♫</span> KO TO PEVA<span class="brand-q">?</span><span class="brand-tag">MUZIČKI KVIZ</span></div>
-<section id="home" class="screen active"><div class="hero"><div class="muted">MUZIČKI KVIZ ZA EKIPU I SOLO IGRU</div><h1>Ko to <em>peva?</em></h1><p class="muted">Čuješ pesmu. Prepoznaješ hit. Koliko brzo znaš odgovor?</p></div><div class="cards"><button class="card" onclick="show('setup')">🎧<h2>Brzi kviz</h2><p>Nasumične domaće i strane pesme. Prepoznaj ih za par sekundi.</p></button><button class="card" onclick="show('playlistSetup')">♫<h2>Moja plejlista</h2><p>Igraj uz pesme koje sam izabereš sa Spotify-ja.</p></button><button class="card" onclick="show('artistSetup')">🎤<h2>Jedan izvođač</h2><p>Izaberi omiljenog izvođača i pogodi njegove pesme.</p></button><button class="card" onclick="show('multiSetup')">⚡<h2>Izazovi društvo</h2><p>Napravi sobu i vidi ko najbolje poznaje muziku.</p></button><button class="card" onclick="show('multiSetup');setTimeout(()=>{const m=document.getElementById('mpMode');if(m){m.value='multilista';m.dispatchEvent(new Event('change'));}},0)">♫<h2>Zajednička plejlista</h2><p>Takmičite se uz istu Spotify plejlistu.</p></button></div></section>
+<section id="home" class="screen active"><div class="hero"><div class="muted">MUZIČKI KVIZ ZA EKIPU I SOLO IGRU</div><h1>Ko to <em>peva?</em></h1><div class="ktp-live-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p class="muted">Čuješ pesmu. Prepoznaješ hit. Koliko brzo znaš odgovor?</p></div><div class="cards"><button class="card" onclick="show('setup')">🎧<h2>Brzi kviz</h2><p>Nasumične domaće i strane pesme. Prepoznaj ih za par sekundi.</p></button><button class="card" onclick="show('playlistSetup')">♫<h2>Moja plejlista</h2><p>Igraj uz pesme koje sam izabereš sa Spotify-ja.</p></button><button class="card" onclick="show('artistSetup')">🎤<h2>Jedan izvođač</h2><p>Izaberi omiljenog izvođača i pogodi njegove pesme.</p></button><button class="card" onclick="show('multiSetup')">⚡<h2>Izazovi društvo</h2><p>Napravi sobu i vidi ko najbolje poznaje muziku.</p></button><button class="card" onclick="show('multiSetup');setTimeout(()=>{const m=document.getElementById('mpMode');if(m){m.value='multilista';m.dispatchEvent(new Event('change'));}},0)">♫<h2>Zajednička plejlista</h2><p>Takmičite se uz istu Spotify plejlistu.</p></button></div></section>
 
 <section id="multiSetup" class="screen mp-screen">
   <button class="back" onclick="show('home')">← Nazad</button>
