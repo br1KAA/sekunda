@@ -3,7 +3,7 @@
   const KEY = "sb_publishable_3dkNrSZl46Fp-_HnwhIFvw_QcDKO212";
   const db = window.supabase.createClient(URL, KEY);
   const $ = id => document.getElementById(id);
-  let user, room, channel, players = [], host = false, currentRound = null, roundTimer = null, roundClock = null, roundNo = 0;
+  let user, room, channel, players = [], host = false, currentRound = null, roundTimer = null, roundClock = null, roundNo = 0, mpSkipped = false, mpSuggestionTimer = null, mpSuggestionSeq = 0;
   const safe = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
   const status = s => { if ($("mpStatus")) $("mpStatus").textContent = s; };
   async function auth() {
@@ -117,8 +117,11 @@
     if(!host)return;
     if(n>10){await db.from("sekunda_rooms").update({status:"finished",game_state:{phase:"finished",round:10}}).eq("id",room.id);return;}
     if(!pool||!pool.length){ region=room.settings?.region||"domestic"; genre=room.settings?.genre||"Hitovi"; await loadClassic(); }
-    const available=pool.filter(x=>x.videoId);
-    if(!available.length)throw new Error("Nema dostupnih YouTube pesama.");
+    const {data:played,error:playedError}=await db.from("sekunda_rounds").select("video_id").eq("room_id",room.id);
+    if(playedError)throw playedError;
+    const alreadyPlayed=new Set((played||[]).map(x=>x.video_id));
+    const available=[...new Map(pool.filter(x=>x.videoId&&!alreadyPlayed.has(x.videoId)).map(x=>[x.videoId,x])).values()];
+    if(!available.length)throw new Error("Nema više različitih pesama u ovom izboru. Promeni žanr ili region pre nove partije.");
     const picked=available[Math.floor(Math.random()*available.length)];
     const {data,error}=await db.rpc("sekunda_start_round",{p_room:room.id,p_round:n,p_video:picked.videoId,p_start:Math.max(0,picked.startSeconds||Math.floor(8+Math.random()*35)),p_artist:picked.artist?.name||picked.artist||"Nepoznat izvođač",p_title:picked.title});
     if(error)throw error;
@@ -128,12 +131,12 @@
     if(currentRound?.id===id)return;
     const {data,error}=await db.from("sekunda_rounds").select("*").eq("id",id).single();
     if(error||!data)return;
-    currentRound=data;roundNo=data.round_no;
+    currentRound=data;roundNo=data.round_no;mpSkipped=false;
     clearTimeout(roundTimer);clearInterval(roundClock);
     $("mpRoundLabel").textContent="RUNDA "+roundNo+" / 10";
     $("mpCountdown").textContent="3";$("mpGameStatus").textContent="Spremi se…";
     $("mpFeedback").textContent="";$("mpReveal").classList.add("hidden");$("mpNextRound").classList.add("hidden");
-    $("mpGuess").value="";$("mpGuess").disabled=false;$("mpSubmitGuess").disabled=false;
+    $("mpGuess").value="";$("mpGuess").disabled=false;$("mpSubmitGuess").disabled=false;$("mpSkip").disabled=false;$("mpSkip").textContent="PRESKOČI";hideMpSuggestions();
     show("mpGame");
     const startAt=new Date(data.started_at).getTime(),deadline=new Date(data.deadline).getTime();
     let cueAttempts=0;
@@ -158,8 +161,36 @@
     tick();roundClock=setInterval(tick,100);
     await refresh();
   }
+  function hideMpSuggestions(){const box=$("mpSuggestions");if(box){box.classList.add("hidden");box.innerHTML="";}}
+  function renderMpSuggestions(){
+    const q=$("mpGuess").value.trim().toLocaleLowerCase("sr"),seq=++mpSuggestionSeq;
+    clearTimeout(mpSuggestionTimer);
+    if(!q||mpSkipped||!currentRound){hideMpSuggestions();return;}
+    const matches=(pool||[]).filter(t=>{
+      const artist=typeof t.artist==="string"?t.artist:(t.artist?.name||"");
+      return (artist+" "+t.title).toLocaleLowerCase("sr").includes(q);
+    }).slice(0,10);
+    const box=$("mpSuggestions");
+    if(!matches.length){hideMpSuggestions();return;}
+    box.innerHTML=matches.map(t=>{
+      const artist=typeof t.artist==="string"?t.artist:(t.artist?.name||"");
+      return '<button type="button" class="suggestion" data-id="'+safe(t.videoId)+'"><span class="artist">'+safe(artist)+'</span><span class="sep">—</span><span class="track">'+safe(t.title)+'</span></button>';
+    }).join("");
+    box.classList.remove("hidden");
+    box.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+      const t=matches.find(x=>x.videoId===b.dataset.id);
+      if(t){const artist=typeof t.artist==="string"?t.artist:(t.artist?.name||"");$("mpGuess").value=artist+" — "+t.title;hideMpSuggestions();$("mpGuess").focus();}
+    });
+  }
+  function skipRound(){
+    if(!currentRound||mpSkipped||$("mpGuess").disabled)return;
+    mpSkipped=true;hideMpSuggestions();
+    $("mpGuess").disabled=true;$("mpSubmitGuess").disabled=true;$("mpSkip").disabled=true;
+    $("mpFeedback").textContent="Preskočio si ovu rundu. Čekaš sledeću pesmu.";
+    try{if(playerReady&&player)player.pauseVideo()}catch(e){}
+  }
   async function submitGuess() {
-    const guess=$("mpGuess").value.trim();if(!guess||!currentRound)return;
+    const guess=$("mpGuess").value.trim();if(!guess||!currentRound||mpSkipped)return;hideMpSuggestions();
     $("mpSubmitGuess").disabled=true;
     const {data,error}=await db.rpc("sekunda_submit_guess",{p_round:currentRound.id,p_guess:guess});
     if(error){$("mpFeedback").textContent=error.message.includes("Already answered")?"Već si pogodio ovu rundu.":error.message;$("mpSubmitGuess").disabled=false;return;}
@@ -171,7 +202,7 @@
     if(!currentRound)return;
     const {data,error}=await db.rpc("sekunda_reveal_round",{p_round:currentRound.id});
     if(error){ roundTimer=setTimeout(revealRound,500); return; }
-    $("mpReveal").textContent="Rešenje: "+data.artist+" — "+data.title;
+    hideMpSuggestions();$("mpReveal").textContent="Rešenje: "+data.artist+" — "+data.title;
     $("mpReveal").classList.remove("hidden");$("mpGuess").disabled=true;$("mpSubmitGuess").disabled=true;
     try{if(playerReady&&player)player.pauseVideo()}catch(e){}
     await refresh();
@@ -224,7 +255,7 @@
     $("mpSave").onclick=saveSettings; $("mpStart").onclick=start; $("mpLeave").onclick=leave;
     $("mpSend").onclick=send; $("mpMessage").onkeydown=e=>{if(e.key==="Enter")send()};
     $("mpAgain").onclick=again; $("mpPodiumAgain").onclick=again; $("mpPodiumLobby").onclick=()=>show("mpLobby");
-    $("mpSubmitGuess").onclick=submitGuess; $("mpGuess").onkeydown=e=>{if(e.key==="Enter")submitGuess()};
+    $("mpSubmitGuess").onclick=submitGuess; $("mpSkip").onclick=skipRound; $("mpGuess").addEventListener("input",renderMpSuggestions); $("mpGuess").addEventListener("focus",renderMpSuggestions); $("mpGuess").onkeydown=e=>{if(e.key==="Enter"){hideMpSuggestions();submitGuess()}if(e.key==="Escape")hideMpSuggestions()}; document.addEventListener("click",e=>{if(!e.target.closest("#mpGame .suggest-wrap"))hideMpSuggestions()});
     $("mpNextRound").onclick=nextRound; $("mpGameLeave").onclick=()=>show("mpLobby");
     $("mpPlayAudio").onclick=()=>{try{if(playerReady&&player)player.playVideo()}catch(e){}}; 
     restoreSession();
