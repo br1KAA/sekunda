@@ -14,8 +14,8 @@ export default async function handler(req, res) {
       part: "snippet",
       type: "video",
       videoCategoryId: "10",
-      maxResults: "10",
-      q,
+      maxResults: "25",
+      q: `${q} -live -concert -tour -audience -crowd -performance`,
       key
     }).toString();
 
@@ -28,13 +28,15 @@ export default async function handler(req, res) {
       return res.status(response.status).json({ error: message, reason });
     }
 
+    // Reject concert/live recordings even when YouTube ignores query exclusions.
+    const livePattern = /\\b(live|concert|tour|audience|crowd|festival|unplugged|live\\s+session|live\\s+performance|live\\s+at)\\b/i;
     const items = (data.items || [])
       .map(item => ({
         videoId: item.id?.videoId,
         title: item.snippet?.title || "",
         channelTitle: item.snippet?.channelTitle || ""
       }))
-      .filter(item => item.videoId);
+      .filter(item => item.videoId && !livePattern.test(item.title));
 
     res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600");
     return res.status(200).json({ items });
