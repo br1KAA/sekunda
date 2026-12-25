@@ -682,28 +682,58 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .hl-region:focus-visible{outline:2px solid #a99bff;outline-offset:2px}
 @media(max-width:620px){.hl-region-switch{margin-top:18px;width:100%;display:grid;grid-template-columns:1fr 1fr}.hl-region{padding:11px}}
 </style><style id="higher-lower-slide-animation">
-/* Playful 3D card motion: perspective, spring-like glide, flip reveal and a fresh deal. */
-.hl-duel{position:relative;perspective:1200px;transform-style:preserve-3d}
-.hl-track{transform-style:preserve-3d;backface-visibility:hidden;will-change:transform,opacity,filter;transition:transform .68s cubic-bezier(.16,1,.3,1),opacity .46s ease,filter .46s ease,border-color .25s,box-shadow .3s}
-.hl-track:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;background:linear-gradient(115deg,transparent 22%,#ffffff22 46%,transparent 68%);transform:translateX(-120%);z-index:4}
-.hl-duel.hl-advance #hlLeft{transform:translateX(-34px) rotateY(16deg) rotateZ(-2deg) scale(.9);opacity:0;filter:blur(5px)}
-.hl-duel.hl-advance #hlRight{transform:translateX(calc(-100% - 64px)) rotateY(-5deg) rotateZ(-1deg) scale(1.035);z-index:3;border-color:#c2f477;box-shadow:0 22px 55px #0009,0 0 42px #c2f47745}
-.hl-duel.hl-advance #hlRight:after{opacity:1;animation:hlCardShine .62s ease-out both}
-.hl-duel.hl-advance .hl-vs{transform:scale(1.3) rotate(12deg);opacity:0;transition:all .35s ease}
+/* A varied, game-show-like sequence instead of repeating one identical slide. */
+.hl-duel{position:relative;perspective:1300px;transform-style:preserve-3d}
+.hl-track{transform-style:preserve-3d;backface-visibility:hidden;will-change:transform,opacity,filter;transition:transform .62s cubic-bezier(.2,.9,.25,1),opacity .5s ease,filter .5s ease,border-color .25s,box-shadow .3s}
+.hl-track:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;background:linear-gradient(115deg,transparent 18%,#ffffff35 48%,transparent 72%);transform:translateX(-130%);z-index:4}
+.hl-duel.hl-advance #hlLeft{animation:hlOldCardOut .58s cubic-bezier(.5,0,.8,.35) both}
+.hl-duel.hl-advance #hlRight{animation:hlNewCardMove .68s cubic-bezier(.16,1,.3,1) both;z-index:3;border-color:#c2f477;box-shadow:0 22px 55px #0009,0 0 42px #c2f47745}
+.hl-duel.hl-advance #hlRight:after{opacity:1;animation:hlCardShine .65s ease-out both}
+.hl-duel.hl-advance .hl-vs{animation:hlVsPop .35s ease both}
 .hl-track.correct{animation:hlCorrectPulse .5s ease}
 .hl-track.wrong{animation:hlWrongShake .42s ease}
 .hl-track.hl-enter{animation:hlDealIn .62s cubic-bezier(.16,1,.3,1) both}
 .hl-track.hl-enter#hlRight{animation-delay:.08s}
-.hl-question-count.hl-reveal strong{animation:hlNumberFlip .52s cubic-bezier(.2,.8,.2,1) both}
-@keyframes hlCardShine{0%{transform:translateX(-120%);opacity:0}25%{opacity:1}100%{transform:translateX(120%);opacity:0}}
-@keyframes hlDealIn{0%{opacity:0;transform:translateY(28px) rotateX(12deg) scale(.94);filter:blur(5px)}70%{opacity:1;transform:translateY(-4px) rotateX(-2deg) scale(1.012);filter:blur(0)}100%{opacity:1;transform:none;filter:none}}
-@keyframes hlNumberFlip{0%{transform:rotateX(85deg) translateY(8px);opacity:0}100%{transform:rotateX(0);opacity:1}}
-@keyframes hlCorrectPulse{0%,100%{box-shadow:0 0 0 0 #82d6a000}45%{box-shadow:0 0 0 5px #82d6a044}}
-@keyframes hlWrongShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}65%{transform:translateX(4px)}}
+.hl-question-count.hl-reveal strong{display:inline-block}
+.hl-count-up{display:inline-block;animation:hlCountUp .5s cubic-bezier(.2,.8,.25,1) both}
+.hl-duel.hl-motion-1.hl-advance #hlLeft{animation-name:hlExitLeft}
+.hl-duel.hl-motion-1.hl-advance #hlRight{animation-name:hlSlideInLeft}
+.hl-duel.hl-motion-2.hl-advance #hlLeft{animation-name:hlFlipOut}
+.hl-duel.hl-motion-2.hl-advance #hlRight{animation-name:hlFlipIn}
+.hl-duel.hl-motion-3.hl-advance #hlLeft{animation-name:hlDropOut}
+.hl-duel.hl-motion-3.hl-advance #hlRight{animation-name:hlRiseAcross}
+.hl-duel.hl-motion-4.hl-advance #hlLeft{animation-name:hlZoomOut}
+.hl-duel.hl-motion-4.hl-advance #hlRight{animation-name:hlZoomAcross}
+.hl-duel.hl-motion-5.hl-advance #hlLeft{animation-name:hlSpinOut}
+.hl-duel.hl-motion-5.hl-advance #hlRight{animation-name:hlSpinAcross}
+.hl-duel.hl-motion-6.hl-advance #hlLeft{animation-name:hlSwoopOut}
+.hl-duel.hl-motion-6.hl-advance #hlRight{animation-name:hlSwoopAcross}
+@keyframes hlOldCardOut{to{opacity:0;transform:translateX(-55px) rotateY(24deg) scale(.82);filter:blur(8px)}}
+@keyframes hlNewCardMove{0%{transform:translateX(18px) scale(.96)}65%{transform:translateX(calc(-100% - 58px)) scale(1.055)}82%{transform:translateX(calc(-100% - 58px)) scale(.985)}100%{transform:translateX(calc(-100% - 58px)) scale(1)}}
+@keyframes hlExitLeft{to{opacity:0;transform:translateX(-75px) rotate(-9deg) scale(.78);filter:blur(9px)}}
+@keyframes hlSlideInLeft{0%{transform:translateX(28px) scale(.9)}70%{transform:translateX(calc(-100% - 58px)) scale(1.06)}100%{transform:translateX(calc(-100% - 58px)) scale(1)}}
+@keyframes hlFlipOut{to{opacity:0;transform:translateX(-40px) rotateY(90deg) scale(.8);filter:blur(5px)}}
+@keyframes hlFlipIn{0%{transform:translateX(0) rotateY(-35deg) scale(.92)}70%{transform:translateX(calc(-100% - 58px)) rotateY(8deg) scale(1.04)}100%{transform:translateX(calc(-100% - 58px)) rotateY(0) scale(1)}}
+@keyframes hlDropOut{to{opacity:0;transform:translate(-22px,55px) rotateZ(12deg) scale(.78);filter:blur(7px)}}
+@keyframes hlRiseAcross{0%{transform:translate(15px,35px) rotateZ(7deg) scale(.86)}70%{transform:translate(calc(-100% - 58px),-7px) rotateZ(-2deg) scale(1.05)}100%{transform:translate(calc(-100% - 58px),0) rotateZ(0) scale(1)}}
+@keyframes hlZoomOut{to{opacity:0;transform:translateX(-20px) scale(.45);filter:blur(10px)}}
+@keyframes hlZoomAcross{0%{transform:translateX(0) scale(.72)}65%{transform:translateX(calc(-100% - 58px)) scale(1.09)}100%{transform:translateX(calc(-100% - 58px)) scale(1)}}
+@keyframes hlSpinOut{to{opacity:0;transform:translateX(-55px) rotateZ(-18deg) rotateY(35deg) scale(.7);filter:blur(7px)}}
+@keyframes hlSpinAcross{0%{transform:translateX(20px) rotateZ(12deg) scale(.82)}70%{transform:translateX(calc(-100% - 58px)) rotateZ(-5deg) scale(1.08)}100%{transform:translateX(calc(-100% - 58px)) rotateZ(0) scale(1)}}
+@keyframes hlSwoopOut{to{opacity:0;transform:translate(-80px,-28px) rotateZ(-12deg) scale(.8);filter:blur(7px)}}
+@keyframes hlSwoopAcross{0%{transform:translate(35px,-25px) rotateZ(8deg) scale(.86)}70%{transform:translate(calc(-100% - 58px),8px) rotateZ(-3deg) scale(1.06)}100%{transform:translate(calc(-100% - 58px),0) rotateZ(0) scale(1)}}
+@keyframes hlCardShine{0%{transform:translateX(-130%);opacity:0}25%{opacity:1}100%{transform:translateX(130%);opacity:0}}
+@keyframes hlDealIn{0%{opacity:0;transform:translateY(35px) rotateX(16deg) scale(.86);filter:blur(7px)}65%{opacity:1;transform:translateY(-6px) rotateX(-3deg) scale(1.025);filter:blur(0)}100%{opacity:1;transform:none;filter:none}}
+@keyframes hlCountUp{0%{transform:translateY(10px) scale(.92);opacity:.35}65%{transform:translateY(-2px) scale(1.06);opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
+@keyframes hlVsPop{0%{transform:scale(1) rotate(0);opacity:1}100%{transform:scale(.35) rotate(35deg);opacity:0}}
+@keyframes hlCorrectPulse{0%,100%{box-shadow:0 0 0 0 #82d6a000}45%{box-shadow:0 0 0 6px #82d6a055}}
+@keyframes hlWrongShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px) rotate(-1deg)}45%{transform:translateX(6px) rotate(1deg)}70%{transform:translateX(-3px)}}
 @media(max-width:620px){
  .hl-duel{perspective:900px}
- .hl-duel.hl-advance #hlLeft{transform:translateY(-18px) rotateX(10deg) scale(.94)}
- .hl-duel.hl-advance #hlRight{transform:translateY(calc(-100% - 9px)) rotateX(-4deg) scale(1.025)}
+ .hl-duel.hl-advance #hlLeft{animation-name:hlMobileOut}
+ .hl-duel.hl-advance #hlRight{animation-name:hlMobileAcross}
+ @keyframes hlMobileOut{to{opacity:0;transform:translateY(-28px) rotateX(14deg) scale(.88);filter:blur(6px)}}
+ @keyframes hlMobileAcross{0%{transform:translateY(18px) scale(.92)}70%{transform:translateY(calc(-100% - 9px)) scale(1.04)}100%{transform:translateY(calc(-100% - 9px)) scale(1)}}
 }
 @media(prefers-reduced-motion:reduce){.hl-track,.hl-duel .hl-vs{transition:none!important;animation:none!important}.hl-duel.hl-advance #hlLeft,.hl-duel.hl-advance #hlRight{transform:none;opacity:1;filter:none}}
 </style></head><body><aside id="siteVolumeDock" aria-label="Jačina zvuka"><span class="volume-icon" id="siteVolumeIcon">🔊</span><label for="siteVolume">ZVUK</label><input id="siteVolume" type="range" min="0" max="100" value="35" step="1" aria-label="Jačina zvuka sajta"><output id="siteVolumeValue" for="siteVolume">35%</output></aside><div class="app"><div class="brand"><span class="brand-mark">♫</span> KO TO PEVA<span class="brand-q">?</span><span class="brand-tag">MUZIČKI KVIZ</span></div>
@@ -1242,6 +1272,17 @@ const hlRegionVideoIds={
 };
 let hlRegion="balkan",hlItems=[],hlLeft=null,hlRight=null,hlScore=0,hlRound=1,hlLocked=false,hlUsed=new Set();
 const hlFmt=n=>Number(n).toLocaleString("sr-RS");
+function hlCountTo(el,target,duration=500){
+ if(!el)return;
+ const end=Math.max(0,Number(target)||0),start=0,begin=performance.now();
+ el.classList.remove("hl-count-up");void el.offsetWidth;el.classList.add("hl-count-up");
+ function tick(now){
+  const p=Math.min(1,(now-begin)/duration),eased=1-Math.pow(1-p,3);
+  el.textContent=hlFmt(Math.round(start+(end-start)*eased));
+  if(p<1)requestAnimationFrame(tick);
+ }
+ requestAnimationFrame(tick);
+}
 function hlRenderSide(side,item){
  const prefix=side==="left"?"hlLeft":"hlRight";
  document.getElementById(prefix+"Img").src=item.thumbnail||("https://i.ytimg.com/vi/"+item.videoId+"/mqdefault.jpg");
@@ -1269,6 +1310,8 @@ function hlNextPair(){
  hlRenderSide("left",hlLeft);hlRenderSide("right",hlRight);
  const leftCard=document.getElementById("hlLeft"),rightCard=document.getElementById("hlRight"),rightCount=document.getElementById("hlRightViews");
  leftCard.classList.remove("hl-enter");rightCard.classList.remove("hl-enter");rightCount.classList.remove("hl-reveal");
+ const leftNumber=document.querySelector("#hlLeftViews strong");
+ if(leftNumber)hlCountTo(leftNumber,hlLeft.views,500);
  void leftCard.offsetWidth;leftCard.classList.add("hl-enter");rightCard.classList.add("hl-enter");
  document.getElementById("hlScore").textContent=hlScore;
  document.getElementById("hlRound").textContent="POREĐENJE "+hlRound;
@@ -1309,8 +1352,9 @@ function hlChoose(choice){
  const isHigher=hlRight.views>hlLeft.views;
  const correct=(choice==="higher"&&isHigher)||(choice==="lower"&&!isHigher);
  const rightCard=document.getElementById("hlRight");
- document.getElementById("hlRightViews").innerHTML="<strong>"+hlFmt(hlRight.views)+"</strong><span>PREGLEDA</span>";
+ document.getElementById("hlRightViews").innerHTML="<strong>"+hlFmt(0)+"</strong><span>PREGLEDA</span>";
  document.getElementById("hlRightViews").classList.add("hl-reveal");
+ hlCountTo(document.querySelector("#hlRightViews strong"),hlRight.views,500);
  document.getElementById("hlPickHigher").disabled=document.getElementById("hlPickLower").disabled=true;
  rightCard.classList.add(correct?"correct":"wrong");
  if(correct){
@@ -1319,7 +1363,9 @@ function hlChoose(choice){
   document.getElementById("hlFeedback").textContent="Tačno! "+(isHigher?"Ima više":"Ima manje")+" pregleda. Nastavi niz!";
   document.getElementById("hlNext").classList.add("hidden");
   const duel=document.querySelector(".hl-duel");
-  duel.classList.remove("hl-advance");
+  duel.classList.remove("hl-advance",...Array.from({length:6},(_,i)=>"hl-motion-"+(i+1)));
+  const motion=1+Math.floor(Math.random()*6);
+  duel.classList.add("hl-motion-"+motion);
   void duel.offsetWidth;
   duel.classList.add("hl-advance");
   window.setTimeout(()=>{
