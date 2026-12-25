@@ -77,9 +77,18 @@
     if(error)return; players=data||[];
     $("mpCount").textContent=players.length+"/8";
     $("mpPlayers").innerHTML=players.map(p=>'<div class="mp-player"><div style="font-size:25px">'+safe(p.avatar)+'</div><strong>'+safe(p.nickname)+(p.user_id===room.host_id?' 👑':'')+'</strong><div class="mp-state">'+(p.ready?'● SPREMAN':'○ ČEKA')+'</div><div class="small">'+p.score+' poena</div></div>').join("");
-    const board=[...players].sort((a,b)=>b.score-a.score);
-    $("mpBoard").innerHTML=board.map((p,i)=>'<div style="padding:5px">'+(i+1)+'. '+safe(p.nickname)+' — <b>'+p.score+'</b></div>').join("");
-    if($("mpRoundBoard")) $("mpRoundBoard").innerHTML="<b>Rezultati uživo</b><br>"+board.map((p,i)=>(i+1)+". "+safe(p.nickname)+" — "+p.score+" poena").join("<br>");
+    const board=[...players].sort((a,b)=>(Number(b.score)||0)-(Number(a.score)||0));
+    const renderBoard=(list,compact=false)=>{
+      if(!list.length)return '<div class="mp-rank-empty">Još nema rezultata.</div>';
+      const max=Math.max(1,...list.map(p=>Number(p.score)||0));
+      return (compact?'<div class="mp-round-title">Rezultati uživo</div>':'')+list.map((p,i)=>{
+        const points=Math.max(0,Number(p.score)||0),width=Math.max(points>0?5:0,Math.round(points/max*100));
+        const medal=["🥇","🥈","🥉"][i]||String(i+1);
+        return '<div class="mp-rank-row '+(p.user_id===user?.id?'mp-rank-me':'')+'"><div class="mp-rank-number">'+medal+'</div><div class="mp-rank-main"><div class="mp-rank-name">'+safe(p.nickname)+(p.user_id===room.host_id?'<span class="mp-rank-host">HOST</span>':'')+'</div><div class="mp-rank-sub"><div class="mp-rank-fill" style="width:'+width+'%"></div></div></div><div class="mp-rank-score">'+points+'<small>POENA</small></div></div>';
+      }).join("");
+    };
+    $("mpBoard").innerHTML=renderBoard(board);
+    if($("mpRoundBoard")) $("mpRoundBoard").innerHTML=renderBoard(board,true);
     const allReady=players.length>1&&players.every(p=>p.ready);
     $("mpStart").disabled=!allReady;
     $("mpNotice").textContent=players.length<2?"Potrebna su najmanje 2 igrača.":allReady?"Svi su spremni. Domaćin može da pokrene partiju.":"Čekamo da svi budu spremni.";
