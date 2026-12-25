@@ -252,18 +252,45 @@ $("skip").onclick=()=>advance("Preskočio si pokušaj.");
 
 function hideSuggestions(){$("suggestions").classList.add("hidden");$("suggestions").innerHTML=""}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function renderSuggestions(){
-  let q=norm($("guess").value);if(!q||won){hideSuggestions();return}
-  let hits=pool.filter(t=>norm(t.title+" "+t.artist.name).includes(q)||norm(t.title).startsWith(q)||norm(t.artist.name).startsWith(q)).slice(0,8);
-  if(!hits.length){hideSuggestions();return}
-  $("suggestions").innerHTML=hits.map(t=>'<button type="button" class="suggestion" data-id="'+esc(t.videoId)+'"><span class="artist">'+esc(t.artist.name)+'</span><span class="sep">—</span><span class="track">'+esc(t.title)+'</span></button>').join("");
+let suggestionTimer=null,suggestionRequest=0;
+const suggestionCache=new Map();
+function showSuggestionItems(items){
+  if(!items.length){hideSuggestions();return}
+  $("suggestions").innerHTML=items.map(t=>'<button type="button" class="suggestion" data-id="'+esc(t.videoId)+'"><span class="artist">'+esc(t.artist.name)+'</span><span class="sep">—</span><span class="track">'+esc(t.title)+'</span></button>').join("");
   $("suggestions").classList.remove("hidden");
   $("suggestions").querySelectorAll("button").forEach(b=>b.onclick=()=>{
-    let t=pool.find(x=>x.videoId===b.dataset.id);
+    const t=items.find(x=>x.videoId===b.dataset.id);
     if(t){$("guess").value=t.artist.name+" — "+t.title;hideSuggestions();$("guess").focus()}
   });
 }
-$("guess").addEventListener("input",renderSuggestions);$("guess").addEventListener("focus",renderSuggestions);
+async function renderSuggestions(){
+  const q=$("guess").value.trim(),normalized=norm(q),request=++suggestionRequest;
+  clearTimeout(suggestionTimer);
+  if(!normalized||won){hideSuggestions();return}
+  // Show already loaded tracks immediately, then broaden the search across YouTube.
+  const local=pool.filter(t=>norm(t.title+" "+t.artist.name).includes(normalized));
+  if(local.length)showSuggestionItems(local.slice(0,12));else hideSuggestions();
+  if(normalized.length<4)return;
+  suggestionTimer=setTimeout(async()=>{
+    try{
+      let found=suggestionCache.get(normalized);
+      if(!found){
+        found=await search(q);
+        suggestionCache.set(normalized,found);
+      }
+      if(request!==suggestionRequest||norm($("guess").value)!==normalized||won)return;
+      const matches=found.filter(t=>norm(t.title+" "+t.artist.name).includes(normalized));
+      const merged=[...local,...matches];
+      const unique=[...new Map(merged.map(t=>[t.videoId,t])).values()];
+      showSuggestionItems(unique.slice(0,12));
+    }catch(e){
+      console.warn("Autocomplete search failed:",e);
+      if(request===suggestionRequest&&!local.length)hideSuggestions();
+    }
+  },650);
+}
+$("guess").addEventListener("input",renderSuggestions);
+$("guess").addEventListener("focus",renderSuggestions);
 document.addEventListener("click",e=>{if(!e.target.closest(".suggest-wrap"))hideSuggestions()});
 
 function bindTimeline(rangeId,nowId,totalId){
