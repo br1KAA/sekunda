@@ -320,7 +320,7 @@ const starterSongs={
 let region="domestic",genre="Hitovi",pool=[],used=new Set(),song=null,step=0,mode="classic",won=false,timer=null,progressTimer=null,player=null,playerReady=false;
 let difficulty=0,roundHistory=[]; // Hidden adaptive difficulty: 0 = most recognizable, 4 = deeper cuts.
 let cueReady=false,songStartSeconds=0;
-let siteVolume=35;
+let siteVolume=50;
 try{const saved=Number(localStorage.getItem("sekunda-site-volume"));if(Number.isFinite(saved)&&saved>=0&&saved<=100)siteVolume=saved}catch(e){}
 function applySiteVolume(){
   const slider=$("siteVolume"),value=$("siteVolumeValue"),icon=$("siteVolumeIcon");
