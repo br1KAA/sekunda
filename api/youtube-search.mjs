@@ -28,7 +28,7 @@ export default async function handler(req, res) {
       });
     }
 
-    const unwantedPattern = /\b(live|concert|koncert|tour|audience|crowd|festival|unplugged|performance|multicam|halftime|super\s*bowl|grammy|oscars?|stadium|arena|soundstorm|live\s+session|live\s+at|nastup|uzivo|uživo|svadba|karaoke|cover|remix|greek|grcka|grčka|hebrew|jevrejska|jewish)\b/i;
+    const unwantedPattern = /\b(live|concert|koncert|tour|audience|crowd|festival|unplugged|performance|multicam|halftime|super\s*bowl|grammy|oscars?|stadium|arena|soundstorm|live\s+session|live\s+at|nastup|uzivo|uživo|svadba|karaoke|cover|tribute|reaction|interview|podcast|news|shorts?|instrumental|acapella|a\s+cappella|vocal\s+only|fan\s*made|compilation|greek|grcka|grčka|hebrew|jevrejska|jewish)\b/i;
     const candidates = (searchData.items || [])
       .map(item => ({
         videoId: item.id?.videoId,
