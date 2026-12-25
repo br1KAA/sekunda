@@ -68,6 +68,8 @@
         $("mpChat").insertAdjacentHTML("beforeend",'<div class="mp-chat-line"><b>'+safe(payload.new.nickname)+'</b> '+safe(payload.new.body)+'</div>');
         $("mpChat").scrollTop=$("mpChat").scrollHeight;
       }).subscribe();
+    if(room.status==="playing" && room.game_state?.round_id) await openRound(room.game_state.round_id);
+    else if(room.status==="finished") await podium();
   }
   async function refresh() {
     if (!room) return;
@@ -109,11 +111,12 @@
       const {error}=await db.from("sekunda_rooms").update({status:"playing",settings:roomSettings,game_state:{phase:"starting",round:1,total_rounds:10}}).eq("id",room.id);
       if(error)throw error;
       await launchRound(1);
-    } catch(e) { $("mpNotice").textContent="Ne mogu da pokrenem partiju: "+(e.message||e); }
+    } catch(e) { await db.from("sekunda_rooms").update({status:"lobby",game_state:{}}).eq("id",room.id); $("mpNotice").textContent="Ne mogu da pokrenem partiju: "+(e.message||e); show("mpLobby"); }
   }
   async function launchRound(n) {
     if(!host)return;
     if(n>10){await db.from("sekunda_rooms").update({status:"finished",game_state:{phase:"finished",round:10}}).eq("id",room.id);return;}
+    if(!pool||!pool.length){ region=room.settings?.region||"domestic"; genre=room.settings?.genre||"Hitovi"; await loadClassic(); }
     const available=pool.filter(x=>x.videoId);
     if(!available.length)throw new Error("Nema dostupnih YouTube pesama.");
     const picked=available[Math.floor(Math.random()*available.length)];
@@ -196,6 +199,17 @@
     $("mpWinners").innerHTML=sorted.map((p,i)=>'<div class="card"><div style="font-size:34px">'+["🥇","🥈","🥉"][i]+'</div><h2>'+safe(p.nickname)+'</h2><b>'+p.score+' poena</b></div>').join("");
     $("mpAgain").classList.toggle("hidden",!host); show("mpPodium");
   }
+  async function restoreSession() {
+    try {
+      const {data:{session}}=await db.auth.getSession();
+      if(!session)return;
+      user=session.user;
+      const {data:membership}=await db.from("sekunda_players").select("room_id").eq("user_id",user.id).order("joined_at",{ascending:false}).limit(1).maybeSingle();
+      if(!membership)return;
+      const {data:r}=await db.from("sekunda_rooms").select("*").eq("id",membership.room_id).maybeSingle();
+      if(r)await enter(r);
+    } catch(e) { console.warn("Multiplayer session restore failed",e); }
+  }
   function bind() {
     $("mpCreate").onclick=create; $("mpJoin").onclick=join; $("mpReady").onclick=toggleReady;
     $("mpSave").onclick=saveSettings; $("mpStart").onclick=start; $("mpLeave").onclick=leave;
@@ -203,7 +217,8 @@
     $("mpAgain").onclick=again; $("mpPodiumAgain").onclick=again; $("mpPodiumLobby").onclick=()=>show("mpLobby");
     $("mpSubmitGuess").onclick=submitGuess; $("mpGuess").onkeydown=e=>{if(e.key==="Enter")submitGuess()};
     $("mpNextRound").onclick=nextRound; $("mpGameLeave").onclick=()=>show("mpLobby");
-    $("mpPlayAudio").onclick=()=>{try{if(playerReady&&player)player.playVideo()}catch(e){}};
+    $("mpPlayAudio").onclick=()=>{try{if(playerReady&&player)player.playVideo()}catch(e){}}; 
+    restoreSession();
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind);else bind();
 })();
