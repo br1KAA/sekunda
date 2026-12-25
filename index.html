@@ -351,10 +351,14 @@ async function loadClassic(){
   $("classicStatus").textContent="Pretražujem poznate izvođače…";
   const rapMode=genre==="Rep/trep";
   let requests=[];
+  let rapArtists=[];
+  if(region!=="foreign")rapArtists.push(...(domestic[genre]||[]));
+  if(region!=="domestic")rapArtists.push(...(foreign[genre]||[]));
+  rapArtists=[...new Set(rapArtists)].sort(()=>Math.random()-.5);
   if(rapMode){
-    if(region!=="foreign")requests.push(...curatedRapSongs.domestic);
-    if(region!=="domestic")requests.push(...curatedRapSongs.foreign);
-    requests=[...requests].sort(()=>Math.random()-.5).slice(0,6);
+    // Use the full artist pool, not a tiny hand-picked song list.
+    // Relevance-ranked YouTube results naturally favor each artist's better-known tracks.
+    requests=rapArtists.slice(0,8).map(artist=>[artist,""]);
   }else{
     let artists=[];
     if(region!=="foreign")artists.push(...(domestic[genre]||[]));
@@ -367,8 +371,8 @@ async function loadClassic(){
     try{
       const found=await search((artist+" "+title).trim(),artist,title);
       if(rapMode){
-        const best=rankPlaylistResult(found,artist,title);
-        if(best)pool.push({...best,difficultyTier:0});
+        // Keep the strongest relevance results for each artist; avoid obscure deep cuts.
+        pool.push(...found.slice(0,8).map(x=>({...x,difficultyTier:0})));
       }else{
         pool.push(...found.map(x=>({...x,difficultyTier:Math.min(4,1+Math.floor((x.searchRank??12)/6))})));
       }
