@@ -279,7 +279,17 @@ async function renderSuggestions(){
         suggestionCache.set(normalized,found);
       }
       if(request!==suggestionRequest||norm($("guess").value)!==normalized||won)return;
-      const matches=found.filter(t=>norm(t.title+" "+t.artist.name).includes(normalized));
+      const artistDirectory=(region==="domestic"?domestic:foreign);
+      const allowedArtists=[...new Set(Object.values(artistDirectory).flat())];
+      const matches=found.filter(t=>{
+        const raw=norm((t.youtubeTitle||"")+" "+(t.channelTitle||""));
+        const artistMatch=allowedArtists.some(name=>{
+          const n=norm(name);
+          return raw.includes(n) || (n.length>7 && raw.includes(n.split(" ")[0]) && raw.includes(n.split(" ").slice(-1)[0]));
+        });
+        const queryMatch=norm((t.youtubeTitle||"")+" "+t.title).includes(normalized);
+        return artistMatch && queryMatch;
+      });
       const merged=[...local,...matches];
       const unique=[...new Map(merged.map(t=>[t.videoId,t])).values()];
       showSuggestionItems(unique.slice(0,12));
