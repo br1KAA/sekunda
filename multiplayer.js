@@ -129,7 +129,7 @@
     clearTimeout(roundTimer);clearInterval(roundClock);
     $("mpRoundLabel").textContent="RUNDA "+roundNo+" / 10";
     $("mpCountdown").textContent="3";$("mpGameStatus").textContent="Spremi se…";
-    $("mpFeedback").textContent="";$("mpReveal").classList.add("hidden");$("mpNextRound").classList.toggle("hidden",!host);
+    $("mpFeedback").textContent="";$("mpReveal").classList.add("hidden");$("mpNextRound").classList.add("hidden");
     $("mpGuess").value="";$("mpGuess").disabled=false;$("mpSubmitGuess").disabled=false;
     show("mpGame");
     const startAt=new Date(data.started_at).getTime(),deadline=new Date(data.deadline).getTime();
