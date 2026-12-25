@@ -535,17 +535,22 @@ async function loadArtist(){
     ]);
     const wanted=norm(artist);
     const artistWords=wanted.split(" ").filter(word=>word.length>1);
-    const unwanted=/\b(live|concert|koncert|cover|karaoke|tribute|reaction|interview|podcast|instrumental|remix|sped up|slowed|nightcore)\b/i;
+    const unwanted=/\b(live|concert|koncert|cover|karaoke|tribute|reaction|interview|podcast|instrumental|remix|sped\s*up|slowed|nightcore|hitovi|hits|best\s+of|greatest\s+hits|the\s+best|kompilacija|kompilacije|compilation|collection|kolekcija|mix|megamix|medley|non\s*stop|full\s+album|ceo\s+album|cijeli\s+album|album\s+mix|discography|diskografija|playlist|plejlista|top\s+\d+|all\s+songs|sve\s+pesme|sve\s+pjesme)\b/i;
+    const genericTitle=/^(hitovi|hits|best of|greatest hits|the best|mix|megamix|medley|kompilacija|compilation|collection|full album|album)$/i;
     const scoreArtist=x=>{
-      const title=norm(x.youtubeTitle||x.title||"");
+      const raw=x.youtubeTitle||x.title||"";
+      const title=norm(raw);
       const channel=norm(x.channelTitle||"");
       const combined=channel+" "+title;
-      if(unwanted.test(x.youtubeTitle||x.title||""))return -1;
+      const mapped=norm(cleanVideoTitle(raw));
+      // Artist Run must contain an individual track, never a compilation or album.
+      if(unwanted.test(raw)||genericTitle.test(mapped))return -1;
+      if(mapped.length<2)return -1;
       if(combined.includes(wanted))return 10;
       if(artistWords.length>1&&artistWords.every(word=>combined.includes(word)))return 8;
       if(channel && artistWords.some(word=>channel.includes(word)))return 6;
-      // Search was made with the exact artist name; some YouTube result sources
-      // omit channel metadata and return only the song title. Keep top relevance hits.
+      // Some search providers omit channel metadata; retain individual-track results
+      // from the exact-artist query, but only after rejecting compilation-like titles.
       if(!channel)return 3;
       return 0;
     };
