@@ -67,7 +67,7 @@ async function searchPublicInvidious(q) {
 
 export default async function handler(req, res) {
   const key = process.env.YOUTUBE_API_KEY;
-  if (!key) return res.status(500).json({ error: "Nedostaje YOUTUBE_API_KEY u Vercel Production promenljivama." });
+  // The official key is optional: free public search fallbacks still work without it.
 
   const q = String(req.query?.q || "").trim();
   if (!q) return res.status(400).json({ error: "Nedostaje pojam za pretragu." });
@@ -100,6 +100,7 @@ export default async function handler(req, res) {
       } else {
         console.warn("YouTube API quota exhausted; trying free search fallbacks.");
       }
+      throw new Error("YouTube Data API search unavailable");
     }
 
     const unwantedPattern = /\\b(live|concert|koncert|tour|audience|crowd|festival|unplugged|performance|multicam|halftime|super\\s*bowl|grammy|oscars?|stadium|arena|soundstorm|live\\s+session|live\\s+at|nastup|uzivo|uživo|svadba|karaoke|cover|tribute|reaction|interview|podcast|news|shorts?|instrumental|acapella|a\\s+cappella|vocal\\s+only|fan\\s*made|compilation|greek|grcka|grčka|hebrew|jevrejska|jewish)\\b/i;
@@ -128,6 +129,7 @@ export default async function handler(req, res) {
     const detailsData = await detailsResponse.json();
     if (!detailsResponse.ok) {
       console.warn("YouTube video details unavailable; trying free fallbacks:", detailsData?.error?.message);
+      throw new Error("YouTube Data API video details unavailable");
     }
 
     const playableIds = new Set((detailsData.items || [])
