@@ -120,7 +120,7 @@
     const available=pool.filter(x=>x.videoId);
     if(!available.length)throw new Error("Nema dostupnih YouTube pesama.");
     const picked=available[Math.floor(Math.random()*available.length)];
-    const {data,error}=await db.rpc("sekunda_start_round",{p_room:room.id,p_round:n,p_video:picked.videoId,p_start:Math.max(0,picked.startSeconds||0),p_artist:picked.artist?.name||picked.artist||"Nepoznat izvođač",p_title:picked.title});
+    const {data,error}=await db.rpc("sekunda_start_round",{p_room:room.id,p_round:n,p_video:picked.videoId,p_start:Math.max(0,picked.startSeconds||Math.floor(8+Math.random()*35)),p_artist:picked.artist?.name||picked.artist||"Nepoznat izvođač",p_title:picked.title});
     if(error)throw error;
     await openRound(data.round_id);
   }
