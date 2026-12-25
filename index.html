@@ -29,19 +29,19 @@ const foreign={
 };
 const starterSongs={
   domestic:{
-    "Hitovi":[["Dino Merlin","Kad si rekla da me voliš"],["Toše Proeski","Čija si"],["Ceca","Kukavica"],["Željko Joksimović","Lane moje"],["Aleksandra Prijović","Dam dam dam"],["Saša Matić","Anđeo čuvar"]],
-    "Narodna":[["Šaban Šaulić","Dođi da ostarimo zajedno"],["Toma Zdravković","Danka"],["Halid Bešlić","Miljacka"],["Miroslav Ilić","Pozdravi je pozdravi"],["Sinan Sakić","Ej od kad sam se rodio"],["Saša Matić","Kralj izgubljenih stvari"]],
-    "Starogradske":[["Zvonko Bogdan","Fijaker stari"],["Predrag Gojković Cune","Kafu mi draga ispeci"],["Tozovac","Oči jedne žene"],["Zvonko Bogdan","Govori se da me varaš"]],
-    "Pop-folk":[["Ceca","Beograd"],["Lepa Brena","Jugoslovenka"],["Aca Lukas","Lična karta"],["Dragana Mirković","Luče moje"],["Saša Matić","Nađi novu ljubav"],["Tea Tairović","Hajde"]],
-    "Pop":[["Željko Joksimović","Nije ljubav stvar"],["Marija Šerifović","Molitva"],["Toše Proeski","Igra bez granica"],["Sergej Ćetković","Pogledi u tami"],["Dino Merlin","Deset mlađa"]],
-    "Rok":[["Bijelo Dugme","Đurđevdan"],["Riblja Čorba","Pogledaj dom svoj anđele"],["Bajaga","Moji drugovi"],["Parni Valjak","Jesen u meni"],["Crvena Jabuka","Tugo nesrećo"]],
-    "Rep/trep":[["Beogradski Sindikat","Sistem te laže"],["Edo Maajka","Prikaze"],["Rasta","Kavali"],["Jala Brat","Klinka"],["Devito","Uh"]]
+    "Hitovi":[["Aleksandra Prijović","Dam dam dam"],["Tea Tairović","Bibi Habibi"],["Nucci","Automatti"],["Devito","Uh"],["Voyage","Pleši"],["Relja","Mišeluk"],["Breskvica","Sava i Dunav"],["Mahrina","Tu si zauvek"]],
+    "Narodna":[["Aleksandra Prijović","Dam dam dam"],["Tea Tairović","Hajde"],["Aco Pejović","Opušteno"],["Saša Matić","Nađi novu ljubav"],["Dejan Matić","Dozvola za ljubav"],["Darko Lazić","Majko"],["Mile Kitić","Plava ciganko"]],
+    "Starogradske":[["Zvonko Bogdan","Fijaker stari"],["Zvonko Bogdan","Govori se da me varaš"],["Tamburaški orkestar","Osam tamburaša s Petrovaradina"]],
+    "Pop-folk":[["Aleksandra Prijović","Dam dam dam"],["Tea Tairović","Bibi Habibi"],["Nucci","Automatti"],["Voyage","Pleši"],["Devito","Uh"],["Relja","Mišeluk"],["Saša Matić","Nađi novu ljubav"],["Dejan Matić","Dozvola za ljubav"]],
+    "Pop":[["Milan Stanković","Brane mi te"],["Sara Jo"," wild"],["Konstrakta","In corpore sano"],["Zera","Baraba"],["Breskvica","Sava i Dunav"],["Mahrina","Tu si zauvek"]],
+    "Rok":[["Måneskin","Beggin'"],["Imagine Dragons","Believer"],["The Neighbourhood","Sweater Weather"],["Arctic Monkeys","Do I Wanna Know?"],["Coldplay","A Sky Full of Stars"]],
+    "Rep/trep":[["Nucci","Automatti"],["Devito","Uh"],["Voyage","Pleši"],["Relja","Mišeluk"],["Jala Brat","Mafia"],["Buba Corelli","Balenciaga"],["Rasta","Kavali"],["Coby","Leto je"]]
   },
   foreign:{
-    "Hitovi":[["The Weeknd","Blinding Lights"],["Eminem","Lose Yourself"],["Rihanna","Diamonds"],["Bruno Mars","Just the Way You Are"],["Adele","Rolling in the Deep"],["Queen","Another One Bites the Dust"]],
-    "Pop":[["Taylor Swift","Shake It Off"],["Dua Lipa","Levitating"],["Lady Gaga","Bad Romance"],["Rihanna","Umbrella"],["Adele","Someone Like You"]],
-    "Rok":[["Queen","Bohemian Rhapsody"],["Nirvana","Smells Like Teen Spirit"],["AC/DC","Back In Black"],["Linkin Park","In the End"],["Bon Jovi","It's My Life"]],
-    "Rep/trep":[["Eminem","Without Me"],["50 Cent","In Da Club"],["Drake","God's Plan"],["Kendrick Lamar","HUMBLE."],["Snoop Dogg","Drop It Like It's Hot"]]
+    "Hitovi":[["Miley Cyrus","Flowers"],["Sabrina Carpenter","Espresso"],["The Weeknd","Blinding Lights"],["Harry Styles","As It Was"],["Dua Lipa","Dance The Night"],["Teddy Swims","Lose Control"],["Billie Eilish","Birds of a Feather"],["Lady Gaga","Die With A Smile"]],
+    "Pop":[["Sabrina Carpenter","Espresso"],["Miley Cyrus","Flowers"],["Dua Lipa","Houdini"],["Taylor Swift","Cruel Summer"],["Billie Eilish","Birds of a Feather"],["Ariana Grande","we can't be friends"],["Lady Gaga","Die With A Smile"]],
+    "Rok":[["Måneskin","Beggin'"],["Imagine Dragons","Believer"],["The Neighbourhood","Sweater Weather"],["Arctic Monkeys","Do I Wanna Know?"],["Linkin Park","The Emptiness Machine"]],
+    "Rep/trep":[["Central Cee","Doja"],["Travis Scott","FE!N"],["Drake","God's Plan"],["Eminem","Houdini"],["Kendrick Lamar","Not Like Us"],["Jack Harlow","Lovin On Me"],["Post Malone","Wow."]]
   }
 };
 let region="mix",genre="Hitovi",pool=[],used=new Set(),song=null,step=0,mode="classic",won=false,timer=null,progressTimer=null,player=null,playerReady=false;
