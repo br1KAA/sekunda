@@ -13,7 +13,9 @@ export default async function handler(req, res) {
       type: "video",
       videoCategoryId: "10",
       maxResults: "25",
-      q: q + " -live -concert -tour -audience -crowd -performance",
+      regionCode: "RS",
+      relevanceLanguage: "sr",
+      q: '"' + q + '" -live -concert -koncert -tour -audience -crowd -performance -nastup -uzivo -uživo -svadba -karaoke -cover -remix -greek -grcka -grčka -hebrew -jevrejska -jewish',
       key
     }).toString();
 
@@ -26,7 +28,7 @@ export default async function handler(req, res) {
       });
     }
 
-    const livePattern = /\b(live|concert|tour|audience|crowd|festival|unplugged|performance|multicam|halftime|super\s*bowl|grammy|oscars?|stadium|arena|soundstorm|live\s+session|live\s+at)\b/i;
+    const unwantedPattern = /\b(live|concert|koncert|tour|audience|crowd|festival|unplugged|performance|multicam|halftime|super\s*bowl|grammy|oscars?|stadium|arena|soundstorm|live\s+session|live\s+at|nastup|uzivo|uživo|svadba|karaoke|cover|remix|greek|grcka|grčka|hebrew|jevrejska|jewish)\b/i;
     const candidates = (searchData.items || [])
       .map(item => ({
         videoId: item.id?.videoId,
@@ -34,7 +36,7 @@ export default async function handler(req, res) {
         channelTitle: item.snippet?.channelTitle || "",
         channelId: item.snippet?.channelId || ""
       }))
-      .filter(item => item.videoId && !livePattern.test(item.title));
+      .filter(item => item.videoId && !unwantedPattern.test(item.title) && !/[\u0370-\u03FF\u0590-\u05FF]/.test(item.title));
 
     if (!candidates.length) return res.status(200).json({ items: [] });
 
