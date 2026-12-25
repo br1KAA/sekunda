@@ -54,7 +54,7 @@
     $("mpStart").classList.toggle("hidden",!host);
     $("mpReady").classList.toggle("hidden",host);
     const s = r.settings || {};
-    $("mpDuration").value = s.duration || 30; $("mpRegion").value = s.region || "domestic"; $("mpGenre").value = s.genre || "Hitovi";
+    $("mpDuration").value = s.duration || 30; $("mpRegion").value = s.region || "domestic"; $("mpGenre").value = s.genre || "Hitovi"; $("mpMode").value=s.mode||"classic"; $("mpPlaylist").value=s.playlistText||""; updateModeSettings();
     show("mpLobby");
     await refresh(); await loadChat();
     if (channel) await db.removeChannel(channel);
@@ -109,19 +109,50 @@
     if(error)$("mpNotice").textContent="Greška pri slanju poruke: "+error.message; else $("mpMessage").value="";
   }
   async function toggleReady() { const p=me(); if(p) await db.from("sekunda_players").update({ready:!p.ready}).eq("id",p.id); }
+  function updateModeSettings(){
+    const playlistMode=$("mpMode").value==="multilista";
+    $("mpClassicSettings").classList.toggle("hidden",playlistMode);
+    $("mpMultilistaSettings").classList.toggle("hidden",!playlistMode);
+  }
   async function saveSettings() {
-    const settings={rounds:10,duration:Number($("mpDuration").value),region:$("mpRegion").value,genre:$("mpGenre").value};
+    const settings={...(room.settings||{}),rounds:10,duration:Number($("mpDuration").value),region:$("mpRegion").value,genre:$("mpGenre").value,mode:$("mpMode").value,playlistText:$("mpPlaylist").value.trim()};
+    if(settings.mode==="multilista"&&!settings.playlistText) {$("mpNotice").textContent="Nalepi Spotify listu pesama pre čuvanja.";return;}
     const {error}=await db.from("sekunda_rooms").update({settings}).eq("id",room.id);
+    if(!error)room.settings=settings;
     $("mpNotice").textContent=error?error.message:"Podešavanja sačuvana.";
+  }
+  async function loadMultilista(){
+    const lines=String(room.settings?.playlistText||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,30);
+    if(!lines.length)throw new Error("Domaćin nije uneo Spotify plejlistu.");
+    pool=[];
+    let done=0;
+    $("mpNotice").textContent="Učitavam Multilistu 0/"+lines.length+"…";
+    const jobs=lines.map(async line=>{
+      const parts=line.split(/\s+[—–-]\s+/);
+      const artist=(parts.shift()||"").trim(),title=parts.join(" — ").trim();
+      if(!artist||!title)return;
+      try{
+        const found=await Promise.race([search((artist+" "+title).trim(),artist,title),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Pretraga je istekla.")),16000))]);
+        if(found?.length){const picked=typeof rankPlaylistResult==="function"?rankPlaylistResult(found,artist,title):found[0];pool.push({...picked,artist:{name:artist},title});}
+      }catch(e){console.warn("Multilista track failed:",line,e);}
+      finally{done++;$("mpNotice").textContent="Učitavam Multilistu "+done+"/"+lines.length+" · "+pool.length+" pronađenih";}
+    });
+    await Promise.all(jobs);
+    pool=[...new Map(pool.filter(x=>x?.videoId).map(x=>[x.videoId,x])).values()];
+    if(!pool.length)throw new Error("Nijedna pesma sa plejliste nije pronađena. Proveri format ili pokušaj ponovo.");
+    mode="playlist";
   }
   async function start() {
     if(!host||players.length<2||!players.every(p=>p.ready))return;
     $("mpNotice").textContent="Učitavam pesme za partiju…";
     try {
-      region=$("mpRegion").value; genre=$("mpGenre").value; mode="classic";
-      await loadClassic();
-      if(!pool||!pool.length)throw new Error("Nije pronađena nijedna pesma. Pokušaj drugi žanr.");
-      roomSettings={rounds:10,duration:Number($("mpDuration").value),region,genre};
+      region=$("mpRegion").value; genre=$("mpGenre").value;
+      const selectedMode=$("mpMode").value;
+      const playlistText=$("mpPlaylist").value.trim();
+      roomSettings={...(room.settings||{}),rounds:10,duration:Number($("mpDuration").value),region,genre,mode:selectedMode,playlistText};
+      if(selectedMode==="multilista"){if(!playlistText)throw new Error("Nalepi Spotify plejlistu u podešavanja.");await db.from("sekunda_rooms").update({settings:roomSettings}).eq("id",room.id);room.settings=roomSettings;await loadMultilista();}
+      else {mode="classic";await loadClassic({multiplayer:true});}
+      if(!pool||!pool.length)throw new Error("Nije pronađena nijedna pesma. Pokušaj ponovo.");
       const {error}=await db.from("sekunda_rooms").update({status:"playing",settings:roomSettings,game_state:{phase:"starting",round:1,total_rounds:10}}).eq("id",room.id);
       if(error)throw error;
       await launchRound(1);
@@ -130,7 +161,7 @@
   async function launchRound(n) {
     if(!host)return;
     if(n>10){await db.from("sekunda_rooms").update({status:"finished",game_state:{phase:"finished",round:10}}).eq("id",room.id);return;}
-    if(!pool||!pool.length){ region=room.settings?.region||"domestic"; genre=room.settings?.genre||"Hitovi"; await loadClassic(); }
+    if(!pool||!pool.length){ if(room.settings?.mode==="multilista")await loadMultilista();else{region=room.settings?.region||"domestic";genre=room.settings?.genre||"Hitovi";await loadClassic({multiplayer:true});} }
     const {data:played,error:playedError}=await db.from("sekunda_rounds").select("video_id").eq("room_id",room.id);
     if(playedError)throw playedError;
     const alreadyPlayed=new Set((played||[]).map(x=>x.video_id));
@@ -312,7 +343,7 @@
   }
   function bind() {
     $("mpCreate").onclick=create; $("mpJoin").onclick=join; $("mpReady").onclick=toggleReady;
-    $("mpSave").onclick=saveSettings; $("mpStart").onclick=start; $("mpLeave").onclick=leave;
+    $("mpSave").onclick=saveSettings; $("mpMode").onchange=updateModeSettings; $("mpStart").onclick=start; $("mpLeave").onclick=leave;
     $("mpSend").onclick=send; $("mpMessage").onkeydown=e=>{if(e.key==="Enter")send()};
     $("mpAgain").onclick=again; $("mpPodiumAgain").onclick=again; $("mpPodiumLobby").onclick=()=>show("mpLobby");
     $("mpSubmitGuess").onclick=submitGuess; $("mpSkip").onclick=skipRound; $("mpGuess").addEventListener("input",renderMpSuggestions); $("mpGuess").addEventListener("focus",renderMpSuggestions); $("mpGuess").onkeydown=e=>{if(e.key==="Enter"){hideMpSuggestions();submitGuess()}if(e.key==="Escape")hideMpSuggestions()}; document.addEventListener("click",e=>{if(!e.target.closest("#mpGame .suggest-wrap"))hideMpSuggestions()});
