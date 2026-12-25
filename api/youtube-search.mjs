@@ -21,6 +21,49 @@ function youtubeIdFromUrl(value) {
   return "";
 }
 
+
+async function searchYouTubeInternal(q) {
+  const response = await fetch("https://www.youtube.com/youtubei/v1/search?prettyPrint=false", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Origin": "https://www.youtube.com",
+      "Referer": "https://www.youtube.com/",
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36",
+      "X-YouTube-Client-Name": "1",
+      "X-YouTube-Client-Version": "2.20261224.01.00"
+    },
+    body: JSON.stringify({
+      context: { client: { clientName: "WEB", clientVersion: "2.20261224.01.00", hl: "sr", gl: "RS" } },
+      query: q + " official music",
+      params: "EgIQAQ%3D%3D"
+    }),
+    signal: AbortSignal.timeout(7000)
+  });
+  if (!response.ok) throw new Error("YouTube internal search returned HTTP " + response.status);
+  const data = await response.json();
+  const items = [];
+  const visit = value => {
+    if (!value || typeof value !== "object") return;
+    if (value.videoRenderer?.videoId) {
+      const v = value.videoRenderer;
+      const text = x => x?.runs?.map(run => run.text || "").join("") || x?.simpleText || "";
+      items.push({
+        videoId: v.videoId,
+        title: text(v.title),
+        channelTitle: text(v.ownerText) || text(v.shortBylineText),
+        channelId: v.ownerText?.runs?.[0]?.navigationEndpoint?.browseEndpoint?.browseId || ""
+      });
+    }
+    if (Array.isArray(value)) for (const child of value) visit(child);
+    else for (const child of Object.values(value)) visit(child);
+  };
+  visit(data);
+  const normalized = normalizeItems(items);
+  if (!normalized.length) throw new Error("YouTube internal search returned no videos");
+  return normalized.slice(0, 25);
+}
+
 async function searchDuckDuckGo(q) {
   const url = new URL("https://html.duckduckgo.com/html/");
   url.search = new URLSearchParams({ q: "site:youtube.com/watch " + q + " official music" }).toString();
@@ -145,6 +188,7 @@ export default async function handler(req, res) {
 
   // Public search frontends do not consume the Google Data API quota.
   const fallbackSources = [
+    ["YouTube internal", () => searchYouTubeInternal(q)],
     ["DuckDuckGo", () => searchDuckDuckGo(q)],
     ["Invidious", () => searchPublicInvidious(q)],
     ["YouTube page", () => searchYouTubePage(q)]
