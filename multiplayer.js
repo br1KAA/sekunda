@@ -63,7 +63,7 @@
     channel = db.channel("sekunda-room-"+r.id)
       .on("postgres_changes",{event:"*",schema:"public",table:"sekunda_players",filter:"room_id=eq."+r.id},refresh)
       .on("postgres_changes",{event:"*",schema:"public",table:"sekunda_rooms",filter:"id=eq."+r.id},async payload => {
-        if (payload.new) { room=payload.new; if(room.status==="finished") await podium(); else if(room.status==="playing" && room.game_state?.round_id && room.game_state.round_id!==currentRound?.id) await openRound(room.game_state.round_id); }
+        if (payload.new) { room=payload.new; host=room.host_id===user.id; $("mpHostSettings").classList.toggle("hidden",!host); $("mpStart").classList.toggle("hidden",!host); $("mpReady").classList.toggle("hidden",host); if(room.status==="finished") await podium(); else if(room.status==="playing" && room.game_state?.round_id && room.game_state.round_id!==currentRound?.id) await openRound(room.game_state.round_id); }
       })
        .on("postgres_changes",{event:"INSERT",schema:"public",table:"sekunda_rounds",filter:"room_id=eq."+r.id},payload => { openRound(payload.new.id); })
       .on("postgres_changes",{event:"INSERT",schema:"public",table:"sekunda_chat",filter:"room_id=eq."+r.id},payload => {
@@ -169,8 +169,16 @@
   async function nextRound() { if(!host)return; if(roundNo>=10){await db.from("sekunda_rooms").update({status:"finished",game_state:{phase:"finished",round:10}}).eq("id",room.id);} else await launchRound(roundNo+1); }
   async function leave() {
     if(!room)return;
+    if(host) {
+      const next=players.find(p=>p.user_id!==user.id);
+      if(next) {
+        const {error}=await db.from("sekunda_rooms").update({host_id:next.user_id}).eq("id",room.id);
+        if(error){$("mpNotice").textContent="Prenos hosta nije uspeo: "+error.message;return;}
+      } else {
+        await db.from("sekunda_rooms").delete().eq("id",room.id);
+      }
+    }
     await db.from("sekunda_players").delete().eq("room_id",room.id).eq("user_id",user.id);
-    if(host) await db.from("sekunda_rooms").delete().eq("id",room.id);
     if(channel) await db.removeChannel(channel);
     room=null; show("home");
   }
