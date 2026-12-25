@@ -136,7 +136,13 @@ button:disabled{opacity:.45;transform:none;box-shadow:none}
 
 /* Multiplayer leaderboard */
 .mp-leaderboard-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:28px 0 10px}.mp-leaderboard-heading h3{margin:4px 0 0;font-size:22px;letter-spacing:-.04em}.mp-live{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid #344b3b;border-radius:999px;color:#b7f36b;font-size:10px;font-weight:850;letter-spacing:1px}.mp-live i{width:7px;height:7px;border-radius:50%;background:#b7f36b;box-shadow:0 0 10px #b7f36b;display:inline-block}.mp-leaderboard{display:grid;gap:8px;margin:12px 0 22px!important;padding:0!important;background:transparent!important;border:0!important;text-align:left}.mp-rank-row{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:66px;padding:11px 14px;background:linear-gradient(110deg,#17232d,#111a23);border:1px solid #2b3b49;border-radius:14px}.mp-rank-row:first-child{border-color:#829e52;background:linear-gradient(110deg,#26351f,#141f20)}.mp-rank-row.mp-rank-me{box-shadow:inset 3px 0 0 var(--accent)}.mp-rank-number{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#202e39;color:#b8c5d0;font-size:13px;font-weight:900;font-variant-numeric:tabular-nums}.mp-rank-row:first-child .mp-rank-number{background:#b7f36b;color:#14200d}.mp-rank-row:nth-child(2) .mp-rank-number{background:#c5d0d9;color:#17212a}.mp-rank-row:nth-child(3) .mp-rank-number{background:#b98255;color:#21150d}.mp-rank-main{min-width:0}.mp-rank-name{display:flex;align-items:center;gap:7px;min-width:0;color:#f2f5f7;font-size:14px;font-weight:800;overflow-wrap:anywhere}.mp-rank-sub{height:4px;margin-top:8px;overflow:hidden;border-radius:99px;background:#293743}.mp-rank-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#769d42,#b7f36b)}.mp-rank-score{white-space:nowrap;text-align:right;font-size:16px;font-weight:900;font-variant-numeric:tabular-nums;color:#f4f7f8}.mp-rank-score small{display:block;margin-top:2px;color:#8998a5;font-size:9px;font-weight:750;letter-spacing:1px}.mp-rank-host{padding:3px 6px;border-radius:5px;background:#b7f36b18;color:#b7f36b;font-size:9px;letter-spacing:.5px}.mp-rank-empty{padding:22px;text-align:center;border:1px dashed #344656;border-radius:14px;color:#8998a5;font-size:13px}#mpRoundBoard{margin:20px 0;padding:0;background:transparent;border:0}.mp-round-title{margin:0 0 10px;color:#aab8c5;font-size:11px;font-weight:850;letter-spacing:1.5px;text-transform:uppercase}@media(max-width:480px){.mp-rank-row{grid-template-columns:34px minmax(0,1fr) auto;gap:9px;padding:10px}.mp-rank-name{font-size:13px}.mp-rank-score{font-size:14px}}
-</style><style>.mp-player{background:#14202a;border:1px solid #304151;border-radius:15px;padding:14px}.mp-player strong{display:block;margin:6px 0}.mp-player .mp-state{font-size:12px;color:var(--accent)}.mp-chat-line{padding:7px 10px;margin:5px 0;background:#17232d;border-radius:8px;overflow-wrap:anywhere}</style></head><body><div class="app"><div class="brand">SEKUNDA<span>.</span></div>
+</style><style>.mp-player{background:#14202a;border:1px solid #304151;border-radius:15px;padding:14px}.mp-player strong{display:block;margin:6px 0}.mp-player .mp-state{font-size:12px;color:var(--accent)}.mp-chat-line{padding:7px 10px;margin:5px 0;background:#17232d;border-radius:8px;overflow-wrap:anywhere}
+#siteVolumeDock{position:fixed;z-index:9999;right:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;width:48px;padding:13px 8px;background:rgba(13,21,29,.96);border:1px solid #344553;border-radius:18px;box-shadow:0 12px 35px #0008;backdrop-filter:blur(12px)}
+#siteVolumeDock .volume-icon{font-size:19px;line-height:1}#siteVolumeDock label{font-size:9px;font-weight:850;letter-spacing:1px;color:#aab8c5;writing-mode:vertical-rl;transform:rotate(180deg)}
+#siteVolume{appearance:slider-vertical;-webkit-appearance:slider-vertical;writing-mode:vertical-lr;direction:rtl;width:24px;height:116px;accent-color:var(--accent);cursor:pointer;touch-action:pan-y}
+#siteVolumeValue{font-size:11px;font-weight:850;color:#fff;font-variant-numeric:tabular-nums}
+@media(max-width:600px){#siteVolumeDock{right:7px;width:40px;padding:10px 5px}#siteVolume{height:94px}}
+</style></head><body><aside id="siteVolumeDock" aria-label="Jačina zvuka"><span class="volume-icon" id="siteVolumeIcon">🔊</span><label for="siteVolume">ZVUK</label><input id="siteVolume" type="range" min="0" max="100" value="35" step="1" aria-label="Jačina zvuka sajta"><output id="siteVolumeValue" for="siteVolume">35%</output></aside><div class="app"><div class="brand">SEKUNDA<span>.</span></div>
 <section id="home" class="screen active"><div class="hero"><div class="muted">KOLIKO TI JE DOVOLJNO?</div><h1>SEKUNDA.</h1><p class="muted">Koliko ti je sekundi dovoljno da prepoznaš hit?</p></div><div class="cards"><button class="card" onclick="show('setup')">🎧<h2>Sekunda</h2><p>Nasumične domaće i strane pesme.</p></button><button class="card" onclick="show('playlistSetup')">♫<h2>Spotify Sekunda</h2><p>Nasumično iz tvoje plejliste.</p></button><button class="card" onclick="show('multiSetup')">⚡<h2>Multiplayer</h2><p>Takmiči se sa prijateljima.</p></button><button class="card" onclick="show('multiSetup');setTimeout(()=>{const m=document.getElementById('mpMode');if(m){m.value='multilista';m.dispatchEvent(new Event('change'));}},0)">♫<h2>Multilista</h2><p>Spotify Sekunda, ali sa ekipom i zajedničkim leaderboardom.</p></button></div></section>
 
 <section id="multiSetup" class="screen mp-screen">
@@ -218,13 +224,29 @@ const starterSongs={
 let region="domestic",genre="Hitovi",pool=[],used=new Set(),song=null,step=0,mode="classic",won=false,timer=null,progressTimer=null,player=null,playerReady=false;
 let difficulty=0,roundHistory=[]; // Hidden adaptive difficulty: 0 = most recognizable, 4 = deeper cuts.
 let cueReady=false,songStartSeconds=0;
+let siteVolume=35;
+try{const saved=Number(localStorage.getItem("sekunda-site-volume"));if(Number.isFinite(saved)&&saved>=0&&saved<=100)siteVolume=saved}catch(e){}
+function applySiteVolume(){
+  const slider=$("siteVolume"),value=$("siteVolumeValue"),icon=$("siteVolumeIcon");
+  if(slider)slider.value=String(siteVolume);
+  if(value)value.textContent=siteVolume+"%";
+  if(icon)icon.textContent=siteVolume===0?"🔇":siteVolume<35?"🔉":"🔊";
+  try{if(playerReady&&player&&typeof player.setVolume==="function")player.setVolume(siteVolume)}catch(e){}
+}
+function setSiteVolume(value){
+  siteVolume=Math.max(0,Math.min(100,Number(value)||0));
+  try{localStorage.setItem("sekunda-site-volume",String(siteVolume))}catch(e){}
+  applySiteVolume();
+}
+$("siteVolume").addEventListener("input",e=>setSiteVolume(e.target.value));
+applySiteVolume();
 
 function onYouTubeIframeAPIReady(){
   player=new YT.Player("ytPlayer",{
     width:"320",height:"180",
     playerVars:{playsinline:1,controls:0,disablekb:1,fs:0,rel:0},
     events:{
-      onReady:()=>{playerReady=true;if(song)cueSong()},
+      onReady:()=>{playerReady=true;applySiteVolume();if(song)cueSong()},
       onStateChange:(event)=>{
         if(event.data===YT.PlayerState.CUED){
           cueReady=true;
