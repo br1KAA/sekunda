@@ -345,20 +345,28 @@ async function loadClassic(){
 }
 async function loadPlaylist(){
   pool=[];used.clear();
-  let lines=$("playlist").value.split(/\n/).map(x=>x.trim()).filter(Boolean);
+  let lines=$("playlist").value.split(/\\n/).map(x=>x.trim()).filter(Boolean).slice(0,30);
   $("loadPlaylist").disabled=true;
   if(!lines.length){$("playlistStatus").textContent="Prvo nalepi pesme sa spiska."; $("loadPlaylist").disabled=false;return}
+  let playlistError="";
   for(let i=0;i<lines.length;i++){
-    let p=lines[i].split(/\s+[—–-]\s+/),artist=p[0]||"",title=p.slice(1).join(" — ")||"";
+    let p=lines[i].split(/\\s+[—–-]\\s+/),artist=p[0]||"",title=p.slice(1).join(" — ")||"";
     try{
       let found=await search((artist+" "+title).trim(),artist,title);
       if(found.length)pool.push(rankPlaylistResult(found,artist,title));
-    }catch(e){console.warn(e)}
+    }catch(e){
+      playlistError=e?.message||String(e);
+      console.warn(e);
+      if(/quota|daily limit|dnevni limit/i.test(playlistError))break;
+    }
     $("playlistStatus").textContent="Pronađeno "+pool.filter(Boolean).length+"/"+lines.length+" pesama";
   }
   pool=[...new Map(pool.filter(Boolean).map(x=>[x.videoId,x])).values()];
   $("loadPlaylist").disabled=false;
-  if(!pool.length){$("playlistStatus").textContent=playlistError||"Nijedna pesma nije pronađena. Proveri format i YouTube API ključ.";return}
+  if(!pool.length){
+    $("playlistStatus").textContent=playlistError||"Nijedna pesma nije pronađena. Proveri format i YouTube API ključ.";
+    return;
+  }
   mode="playlist";$("mode").textContent="SPOTIFY SEKUNDA · YOUTUBE";round();
 }
 $("regions").querySelectorAll("button").forEach(b=>b.onclick=()=>{
