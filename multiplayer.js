@@ -3,7 +3,7 @@
   const KEY = "sb_publishable_3dkNrSZl46Fp-_HnwhIFvw_QcDKO212";
   const db = window.supabase.createClient(URL, KEY);
   const $ = id => document.getElementById(id);
-  let user, room, channel, players = [], host = false, currentRound = null, roundTimer = null, roundClock = null, roundNo = 0, mpSkipped = false, mpSuggestionTimer = null, mpSuggestionSeq = 0;
+  let user, room, channel, players = [], host = false, currentRound = null, roundTimer = null, roundClock = null, roundNo = 0, mpSkipped = false, mpSuggestionTimer = null, mpSuggestionSeq = 0, mpAudioPlaying = false;
   const safe = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
   const status = s => { if ($("mpStatus")) $("mpStatus").textContent = s; };
   async function auth() {
@@ -136,7 +136,7 @@
     $("mpRoundLabel").textContent="RUNDA "+roundNo+" / 10";
     $("mpCountdown").textContent="3";$("mpGameStatus").textContent="Spremi se…";
     $("mpFeedback").textContent="";$("mpReveal").classList.add("hidden");$("mpNextRound").classList.add("hidden");
-    $("mpGuess").value="";$("mpGuess").disabled=false;$("mpSubmitGuess").disabled=false;$("mpSkip").disabled=false;$("mpSkip").textContent="PRESKOČI";hideMpSuggestions();
+    $("mpGuess").value="";$("mpGuess").disabled=false;$("mpSubmitGuess").disabled=false;$("mpSkip").disabled=false;$("mpSkip").textContent="PRESKOČI";setMpAudio(false);hideMpSuggestions();
     show("mpGame");
     const startAt=new Date(data.started_at).getTime(),deadline=new Date(data.deadline).getTime();
     let cueAttempts=0;
@@ -191,7 +191,7 @@
       catch(e){console.warn("Multiplayer autocomplete failed",e);}
     },450);
   }
-  function skipRound(){
+  function setMpAudio(playing){\n    mpAudioPlaying=playing;\n    const b=$("mpPlayAudio");\n    if(b){b.textContent=playing?"Ⅱ Pauziraj pesmu":"▶ Pusti pesmu";b.setAttribute("aria-pressed",String(playing));}\n  }\n  function toggleMpAudio(){\n    try{if(!playerReady||!player)return;if(mpAudioPlaying){player.pauseVideo();setMpAudio(false);}else{player.playVideo();setMpAudio(true);}}catch(e){$("mpGameStatus").textContent="Ne mogu da promenim reprodukciju.";}\n  }\n  function skipRound(){
     if(!currentRound||mpSkipped||$("mpGuess").disabled)return;
     mpSkipped=true;hideMpSuggestions();
     $("mpGuess").disabled=true;$("mpSubmitGuess").disabled=true;$("mpSkip").disabled=true;
@@ -270,7 +270,7 @@
     $("mpAgain").onclick=again; $("mpPodiumAgain").onclick=again; $("mpPodiumLobby").onclick=()=>show("mpLobby");
     $("mpSubmitGuess").onclick=submitGuess; $("mpSkip").onclick=skipRound; $("mpGuess").addEventListener("input",renderMpSuggestions); $("mpGuess").addEventListener("focus",renderMpSuggestions); $("mpGuess").onkeydown=e=>{if(e.key==="Enter"){hideMpSuggestions();submitGuess()}if(e.key==="Escape")hideMpSuggestions()}; document.addEventListener("click",e=>{if(!e.target.closest("#mpGame .suggest-wrap"))hideMpSuggestions()});
     $("mpNextRound").onclick=nextRound; $("mpGameLeave").onclick=()=>show("mpLobby");
-    $("mpPlayAudio").onclick=()=>{try{if(playerReady&&player)player.playVideo()}catch(e){}}; 
+    $("mpPlayAudio").onclick=toggleMpAudio; 
     restoreSession();
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind);else bind();
