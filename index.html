@@ -35,7 +35,7 @@ function onYouTubeIframeAPIReady(){
     playerVars:{playsinline:1,controls:0,disablekb:1,fs:0,rel:0},
     events:{
       onReady:()=>{playerReady=true},
-      onError:()=>{$("feedback").textContent="YouTube nije uspeo da pusti ovaj snimak. Preskoči pesmu."}
+      onError:(event)=>{$("feedback").textContent=event?.data===101||event?.data===150?"Ovaj snimak ne dozvoljava reprodukciju u kvizu. Preskoči pesmu.":event?.data===100?"Snimak je obrisan ili privatan. Preskoči pesmu.":"YouTube greška pri reprodukciji (kod "+(event?.data??"?")+"). Preskoči pesmu."}
     }
   });
 }
