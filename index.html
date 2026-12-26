@@ -1258,9 +1258,37 @@ $("timelineFinish").oninput=()=>{
 };
 $("next").onclick=$("nextFinish").onclick=round;
 </script><script id="higher-lower-logic">
-const hlRegionVideoIds={
- balkan:["I6oX8rzbY6E","r30DmTMaKkE","FOSxNYQ3Pq4","4GwpH0ZK6QQ","nb81hlfKmIE","r3omIn6DawY"],
- foreign:["kJQP7kiw5Fk","JGwWNGJdvx8","RgKAFK5djSk","OPf0YbXqDm0","9bZkp7q19f0","kffacxfA7G4","09R8_2nJtjg","CevxZvSJLk8","YQHsXMglC9A","e-ORhEE9VVg","fRh_vgS2dFE","hT_nvWreIhg","2vjPBrBU-TM","lp-EO5I60KA","YqeW9_5kURI","60ItHLz5WEA"]
+const hlRegionSearches={
+ balkan:[
+  "najveci srpski hitovi official music video",
+  "Balkan pop hitovi 2024 2025 official",
+  "popularne srpske pesme 2023 2024 2025",
+  "IDJ videos hitovi Voyage Nucci Breskvica Henny",
+  "Relja Devito Coby Rasta hitovi official",
+  "Tea Tairovic Teodora Dzehverovic hitovi",
+  "Senidah Jala Brat Buba Corelli hitovi",
+  "Nikolija Amna Edita Tamara Milutinovic hitovi",
+  "Ceca Aleksandra Prijovic Barbara Bobak hitovi",
+  "Croatian Slovenian Bosnian pop hits official",
+  "Balkan trap rap hits official music video",
+  "popularni balkanski hitovi official video",
+  "Balkan viral songs 2025 official music"
+ ],
+ foreign:[
+  "global pop hits official music videos",
+  "international pop hits 2024 2025 official",
+  "top hip hop rap hits official music videos",
+  "popular dance electronic hits official",
+  "best rock hits official music videos",
+  "Billboard hot 100 hits official music videos",
+  "Dua Lipa Taylor Swift Ariana Grande hits",
+  "The Weeknd Drake Billie Eilish hits",
+  "Ed Sheeran Bruno Mars Justin Bieber hits",
+  "Rihanna Beyonce Lady Gaga hits",
+  "Eminem Kendrick Lamar Travis Scott hits",
+  "viral global songs 2025 official music",
+  "classic international pop hits official videos"
+ ]
 };
 let hlRegion="balkan",hlItems=[],hlLeft=null,hlRight=null,hlScore=0,hlRound=1,hlLocked=false,hlUsed=new Set();
 const hlFmt=n=>Number(n).toLocaleString("sr-RS");
@@ -1348,12 +1376,34 @@ function hlNextPair(){
  document.getElementById("hlPickHigher").disabled=document.getElementById("hlPickLower").disabled=false;
 }
 async function hlLoadRegion(){
- const ids=hlRegionVideoIds[hlRegion];
- const stats=await fetch("/api/youtube-stats?ids="+encodeURIComponent(ids.join(",")),{cache:"no-store"});
- const data=await stats.json();
- if(!stats.ok)throw new Error(data.error||"Ne mogu da učitam stvarne YouTube preglede.");
- const valid=(data.items||[]).filter(x=>x.videoId&&x.title&&x.views>0);
- if(valid.length<4)throw new Error("YouTube nije vratio dovoljno dostupnih spotova za ovu kategoriju. Pokušaj kasnije.");
+ const queries=hlRegionSearches[hlRegion]||hlRegionSearches.balkan;
+ const found=[];
+ const concurrency=4;
+ let cursor=0;
+ async function worker(){
+  while(cursor<queries.length){
+   const index=cursor++;
+   const q=queries[index];
+   try{
+    const response=await fetch("/api/youtube-search?q="+encodeURIComponent(q));
+    const data=await response.json();
+    if(response.ok&&Array.isArray(data.items))found.push(...data.items);
+   }catch(error){console.warn("Higher/Lower search failed:",q,error)}
+  }
+ }
+ await Promise.all(Array.from({length:concurrency},worker));
+ const unique=[...new Map(found.filter(x=>x.videoId&&x.title).map(x=>[x.videoId,x])).values()].slice(0,250);
+ if(unique.length<20)throw new Error("Nije pronađeno dovoljno pesama. Pokušaj ponovo za koji trenutak.");
+ const batches=[];
+ for(let i=0;i<unique.length;i+=50)batches.push(unique.slice(i,i+50));
+ const results=await Promise.all(batches.map(async batch=>{
+  const response=await fetch("/api/youtube-stats?ids="+encodeURIComponent(batch.map(x=>x.videoId).join(",")),{cache:"no-store"});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"Ne mogu da učitam stvarne YouTube preglede.");
+  return data.items||[];
+ }));
+ const valid=results.flat().filter(x=>x.videoId&&x.title&&x.views>0);
+ if(valid.length<20)throw new Error("YouTube nije vratio dovoljno dostupnih spotova sa statistikama. Pokušaj kasnije.");
  return valid;
 }
 async function startHigherLower(){
