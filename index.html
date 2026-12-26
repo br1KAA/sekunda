@@ -900,8 +900,20 @@ function cueSong(){
   try{player.cueVideoById({videoId:song.videoId,startSeconds:0});}
   catch(e){$("play").disabled=false;$("feedback").textContent="Ne mogu da pripremim snimak. Pokušaj ponovo."}
 }
-function norm(s){return(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim()}
-function cleanVideoTitle(s){
+function norm(s){return(s||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\\s+/g," ").trim()}
+function editDistance(a,b){
+ const prev=Array.from({length:b.length+1},(_,i)=>i);
+ for(let i=1;i<=a.length;i++){let diagonal=prev[0];prev[0]=i;for(let j=1;j<=b.length;j++){const above=prev[j],cost=a[i-1]===b[j-1]?0:1;prev[j]=Math.min(prev[j]+1,prev[j-1]+1,diagonal+cost);diagonal=above;}}
+ return prev[b.length];
+}
+function titleGuessMatches(input,title){
+ const guess=norm(input).split(" ").filter(Boolean),target=norm(title).split(" ").filter(Boolean);
+ if(!guess.length||!target.length)return false;
+ if(norm(input)===norm(title))return true;
+ const used=new Set();let matched=0;
+ for(const word of target){let best=-1,bestScore=0;for(let i=0;i<guess.length;i++){if(used.has(i))continue;const candidate=guess[i],score=1-editDistance(word,candidate)/Math.max(word.length,candidate.length);const threshold=Math.min(word.length,candidate.length)<=3?1:.56;if(score>=threshold&&score>bestScore){best=i;bestScore=score;}}if(best>=0){used.add(best);matched++;}}
+ return matched/target.length>=.75&&(guess.length-matched)<=Math.max(1,Math.floor(target.length*.25));
+}function cleanVideoTitle(s){
   return (s||"").replace(/\[[^\]]*(official|video|audio|lyrics?)[^\]]*\]/ig," ")
     .replace(/\([^)]*(official|video|audio|lyrics?|4k|hd)[^)]*\)/ig," ")
     .replace(/\b(official music video|official video|official audio|lyrics video|lyric video|lyrics|audio|4k|hd)\b/ig," ")
@@ -1191,7 +1203,7 @@ function showSuggestionItems(items){
   $("suggestions").classList.remove("hidden");
   $("suggestions").querySelectorAll("button").forEach(b=>b.onclick=()=>{
     const t=items.find(x=>x.videoId===b.dataset.id);
-    if(t){$("guess").value=t.artist.name+" — "+t.title;hideSuggestions();$("guess").focus()}
+    if(t){$("guess").value=t.title;hideSuggestions();$("guess").focus()}
   });
 }
 function renderSuggestions(){
@@ -1211,7 +1223,7 @@ function check(){
   if(won)return;hideSuggestions();
   let g=norm($("guess").value),t=norm(song.title),a=norm(song.artist.name);
   if(!g)return;
-  if(g===t||g===norm(song.artist.name+" "+song.title)){
+  if(titleGuessMatches(g,song.title)){
     won=true;recordRound(step<=1?"early":"late");stop();$("feedback").textContent="Tačno!";
     $("answer").textContent=song.artist.name+" — "+song.title;
     $("correctBox").classList.remove("hidden");
