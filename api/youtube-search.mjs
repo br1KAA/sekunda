@@ -1,4 +1,37 @@
 
+function normalizeItems(input) {
+  const rows = [];
+  const seen = new Set();
+  const add = item => {
+    if (!item || typeof item !== "object") return;
+    const videoId = String(item.videoId || item.video_id || item.id?.videoId || item.id || "").trim();
+    const title = String(item.title || item.title?.text || "").trim();
+    if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId) || !title || seen.has(videoId)) return;
+    seen.add(videoId);
+    rows.push({
+      videoId,
+      title,
+      channelTitle: String(item.channelTitle || item.author || item.authorName || item.ownerText || "").trim()
+    });
+  };
+  const visit = value => {
+    if (!value || typeof value !== "object") return;
+    if (Array.isArray(value)) { for (const child of value) visit(child); return; }
+    if (value.videoRenderer?.videoId) {
+      const v = value.videoRenderer;
+      const text = x => x?.runs?.map(run => run.text || "").join("") || x?.simpleText || "";
+      add({ videoId:v.videoId, title:text(v.title), channelTitle:text(v.ownerText)||text(v.shortBylineText) });
+    } else if (value.videoId || value.video_id || (typeof value.id === "string" && value.title)) {
+      add(value);
+    }
+    for (const [key, child] of Object.entries(value)) {
+      if (key !== "videoRenderer") visit(child);
+    }
+  };
+  visit(input);
+  return rows;
+}
+
 const PUBLIC_INVIDIOUS = [
   "https://inv.nadeko.net",
   "https://invidious.nerdvpn.de",
@@ -190,8 +223,7 @@ export default async function handler(req, res) {
   const fallbackSources = [
     ["YouTube internal", () => searchYouTubeInternal(q)],
     ["DuckDuckGo", () => searchDuckDuckGo(q)],
-    ["Invidious", () => searchPublicInvidious(q)],
-    ["YouTube page", () => searchYouTubePage(q)]
+    ["Invidious", () => searchPublicInvidious(q)]
   ];
   for (const [source, run] of fallbackSources) {
     try {
